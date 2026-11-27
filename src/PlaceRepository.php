@@ -136,6 +136,84 @@ final class PlaceRepository
         }
     }
 
+    /** @param array<string, mixed> $place */
+    public function update(int $id, array $place): bool
+    {
+        $this->database->beginTransaction();
+        $noiseDb = (int) $place['noiseDb'];
+
+        try {
+            $current = $this->database->prepare(
+                'SELECT noise_db
+                 FROM places
+                 WHERE id = :id
+                 FOR UPDATE'
+            );
+            $current->execute(['id' => $id]);
+            $currentNoise = $current->fetchColumn();
+
+            if ($currentNoise === false) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $statement = $this->database->prepare(
+                'UPDATE places
+                 SET name = :name,
+                     category = :category,
+                     category_key = :category_key,
+                     noise_db = :noise_db,
+                     light = :light,
+                     crowd = :crowd,
+                     location = :location,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id'
+            );
+            $statement->execute([
+                'id' => $id,
+                'name' => $place['name'],
+                'category' => $place['category'],
+                'category_key' => $place['categoryKey'],
+                'noise_db' => $noiseDb,
+                'light' => $place['light'],
+                'crowd' => $place['crowd'],
+                'location' => $place['location'],
+            ]);
+
+            if ((int) $currentNoise !== $noiseDb) {
+                $measurement = $this->database->prepare(
+                    'INSERT INTO place_measurements (place_id, noise_db, measured_at)
+                     VALUES (:place_id, :noise_db, clock_timestamp())'
+                );
+                $measurement->execute([
+                    'place_id' => $id,
+                    'noise_db' => $noiseDb,
+                ]);
+            }
+
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function delete(int $id): bool
+    {
+        $statement = $this->database->prepare(
+            'DELETE FROM places WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() > 0;
+    }
+
     /**
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
