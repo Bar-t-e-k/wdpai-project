@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Model\Place;
+use App\Model\PlaceReview;
 use DateTimeImmutable;
 use PDO;
 use Throwable;
@@ -19,7 +21,7 @@ final class PlaceRepository
     {
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<Place> */
     public function all(): array
     {
         $statement = $this->database->query(
@@ -31,8 +33,7 @@ final class PlaceRepository
         return $this->hydrateRows($statement->fetchAll());
     }
 
-    /** @return array<string, mixed>|null */
-    public function find(int $id): ?array
+    public function find(int $id): ?Place
     {
         $statement = $this->database->prepare(
             'SELECT ' . self::PLACE_COLUMNS . '
@@ -50,7 +51,7 @@ final class PlaceRepository
         return $this->hydrateRows([$row])[0];
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<Place> */
     public function filter(string $search, string $category, int $maxNoise): array
     {
         $conditions = ['noise_db <= :max_noise'];
@@ -78,8 +79,7 @@ final class PlaceRepository
         return $this->hydrateRows($statement->fetchAll());
     }
 
-    /** @param array<string, mixed> $place */
-    public function add(array $place): int
+    public function add(Place $place): int
     {
         $this->database->beginTransaction();
 
@@ -94,13 +94,13 @@ final class PlaceRepository
                  RETURNING id'
             );
             $statement->execute([
-                'name' => $place['name'],
-                'category' => $place['category'],
-                'category_key' => $place['categoryKey'],
-                'noise_db' => $place['noiseDb'],
-                'light' => $place['light'],
-                'crowd' => $place['crowd'],
-                'location' => $place['location'],
+                'name' => $place->name,
+                'category' => $place->category,
+                'category_key' => $place->categoryKey,
+                'noise_db' => $place->noiseDb,
+                'light' => $place->light,
+                'crowd' => $place->crowd,
+                'location' => $place->location,
             ]);
 
             $id = (int) $statement->fetchColumn();
@@ -111,18 +111,20 @@ final class PlaceRepository
             );
             $measurement->execute([
                 'place_id' => $id,
-                'noise_db' => $place['noiseDb'],
+                'noise_db' => $place->noiseDb,
             ]);
 
-            $review = $this->database->prepare(
-                'INSERT INTO place_reviews (place_id, author, review_text)
-                 VALUES (:place_id, :author, :review_text)'
-            );
-            $review->execute([
-                'place_id' => $id,
-                'author' => 'Nowe zgłoszenie społeczności',
-                'review_text' => $place['description'],
-            ]);
+            if ($place->review !== null) {
+                $review = $this->database->prepare(
+                    'INSERT INTO place_reviews (place_id, author, review_text)
+                     VALUES (:place_id, :author, :review_text)'
+                );
+                $review->execute([
+                    'place_id' => $id,
+                    'author' => $place->review->author,
+                    'review_text' => $place->review->text,
+                ]);
+            }
 
             $this->database->commit();
 
@@ -136,11 +138,10 @@ final class PlaceRepository
         }
     }
 
-    /** @param array<string, mixed> $place */
-    public function update(int $id, array $place): bool
+    public function update(int $id, Place $place): bool
     {
         $this->database->beginTransaction();
-        $noiseDb = (int) $place['noiseDb'];
+        $noiseDb = $place->noiseDb;
 
         try {
             $current = $this->database->prepare(
@@ -172,13 +173,13 @@ final class PlaceRepository
             );
             $statement->execute([
                 'id' => $id,
-                'name' => $place['name'],
-                'category' => $place['category'],
-                'category_key' => $place['categoryKey'],
+                'name' => $place->name,
+                'category' => $place->category,
+                'category_key' => $place->categoryKey,
                 'noise_db' => $noiseDb,
-                'light' => $place['light'],
-                'crowd' => $place['crowd'],
-                'location' => $place['location'],
+                'light' => $place->light,
+                'crowd' => $place->crowd,
+                'location' => $place->location,
             ]);
 
             if ((int) $currentNoise !== $noiseDb) {
@@ -216,7 +217,7 @@ final class PlaceRepository
 
     /**
      * @param list<array<string, mixed>> $rows
-     * @return list<array<string, mixed>>
+     * @return list<Place>
      */
     private function hydrateRows(array $rows): array
     {
@@ -225,10 +226,13 @@ final class PlaceRepository
         }
 
         $places = array_map(
-            fn (array $row): array => $this->mapRowToPlace($row),
+            fn (array $row): Place => $this->mapRowToPlace($row),
             $rows,
         );
-        $placeIds = array_column($places, 'id');
+        $placeIds = array_map(
+            static fn (Place $place): int => $place->id ?? 0,
+            $places,
+        );
         $placeIndexes = array_flip($placeIds);
         $placeholders = implode(', ', array_fill(0, count($placeIds), '?'));
 
@@ -240,20 +244,11 @@ final class PlaceRepository
         );
         $measurement->execute($placeIds);
 
-        foreach ($places as &$place) {
-            $place['noiseHistory'] = [];
-            $place['review'] = [
-                'author' => '',
-                'date' => '',
-                'datetime' => '',
-                'text' => '',
-            ];
-        }
-        unset($place);
+        $noiseHistoryByPlace = [];
 
         foreach ($measurement->fetchAll() as $row) {
             $placeIndex = $placeIndexes[(int) $row['place_id']];
-            $places[$placeIndex]['noiseHistory'][] = (int) $row['noise_db'];
+            $noiseHistoryByPlace[$placeIndex][] = (int) $row['noise_db'];
         }
 
         $review = $this->database->prepare(
@@ -264,40 +259,58 @@ final class PlaceRepository
         );
         $review->execute($placeIds);
 
+        $reviewByPlace = [];
+
         foreach ($review->fetchAll() as $row) {
             $placeIndex = $placeIndexes[(int) $row['place_id']];
             $reviewDate = new DateTimeImmutable((string) $row['created_at']);
-            $places[$placeIndex]['review'] = [
-                'author' => (string) $row['author'],
-                'date' => $this->formatPolishDate($reviewDate),
-                'datetime' => $reviewDate->format('Y-m-d'),
-                'text' => (string) $row['review_text'],
-            ];
+            $reviewByPlace[$placeIndex] = new PlaceReview(
+                (string) $row['author'],
+                $this->formatPolishDate($reviewDate),
+                $reviewDate->format('Y-m-d'),
+                (string) $row['review_text'],
+            );
+        }
+
+        foreach ($places as $index => $place) {
+            $places[$index] = new Place(
+                id: $place->id,
+                name: $place->name,
+                category: $place->category,
+                categoryKey: $place->categoryKey,
+                noiseDb: $place->noiseDb,
+                light: $place->light,
+                crowd: $place->crowd,
+                location: $place->location,
+                sensoryScore: $place->sensoryScore,
+                lastUpdated: $place->lastUpdated,
+                scent: $place->scent,
+                quietHours: $place->quietHours,
+                noiseHistory: $noiseHistoryByPlace[$index] ?? [],
+                review: $reviewByPlace[$index] ?? null,
+            );
         }
 
         return $places;
     }
 
-    /** @param array<string, mixed> $row
-     *  @return array<string, mixed>
-     */
-    private function mapRowToPlace(array $row): array
+    /** @param array<string, mixed> $row */
+    private function mapRowToPlace(array $row): Place
     {
-        return [
-            'id' => (int) $row['id'],
-            'name' => (string) $row['name'],
-            'category' => (string) $row['category'],
-            'categoryKey' => (string) $row['category_key'],
-            'noiseDb' => (int) $row['noise_db'],
-            'noiseLevel' => (int) $row['noise_db'],
-            'light' => (string) $row['light'],
-            'crowd' => (string) $row['crowd'],
-            'location' => (string) $row['location'],
-            'sensoryScore' => (string) $row['sensory_score'],
-            'lastUpdated' => $this->formatLastUpdated((string) $row['updated_at']),
-            'scent' => (string) $row['scent'],
-            'quietHours' => (string) $row['quiet_hours'],
-        ];
+        return new Place(
+            id: (int) $row['id'],
+            name: (string) $row['name'],
+            category: (string) $row['category'],
+            categoryKey: (string) $row['category_key'],
+            noiseDb: (int) $row['noise_db'],
+            light: (string) $row['light'],
+            crowd: (string) $row['crowd'],
+            location: (string) $row['location'],
+            sensoryScore: (string) $row['sensory_score'],
+            lastUpdated: $this->formatLastUpdated((string) $row['updated_at']),
+            scent: (string) $row['scent'],
+            quietHours: (string) $row['quiet_hours'],
+        );
     }
 
     private function formatLastUpdated(string $timestamp): string

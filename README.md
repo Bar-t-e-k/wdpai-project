@@ -41,6 +41,9 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
    - **`Routing.php`**: Autorski system mapowania adresów URL z obsługą parametrów dynamicznych (np. `{id}`).
    - **`AppController.php`**: Abstrakcyjna klasa bazowa zapewniająca metodę `render()` do wstrzykiwania zmiennych i renderowania widoków.
    - **Kontrolery (`src/controllers/`)**: Klasy biznesowe (np. `PlaceController`, `DefaultController`) przetwarzające zapytania.
+   - **Modele (`src/models/`)**: Obiekty `Place` i `PlaceReview` reprezentujące dane przekazywane między repozytorium i kontrolerem.
+   - **`PlaceRepository.php`**: Zapytania SQL i mapowanie rekordów PostgreSQL na modele.
+   - **`Database.php`**: Tworzenie połączenia PDO z konfiguracją przekazywaną przez zmienne środowiskowe.
 
 3. **Warstwa Prezentacji (`public/views/`)**
    - Szablony widoków z rozszerzeniem `.html.php`.
@@ -62,6 +65,9 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
 │   └── index.php        # Front Controller
 ├── src/                 # Kod źródłowy aplikacji (App\)
 │   ├── controllers/     # Kontrolery MVC
+│   ├── models/          # Modele domenowe
+│   ├── Database.php     # Połączenie PDO
+│   ├── PlaceRepository.php # Dostęp do danych miejsc
 │   ├── AppController.php# Bazowy kontroler
 │   └── Routing.php      # Engine routingu
 ├── AGENTS.md            # Instrukcje i wytyczne dla agentów AI

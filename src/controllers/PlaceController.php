@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Database;
+use App\Model\Place;
+use App\Model\PlaceReview;
 use App\PlaceRepository;
 
 final class PlaceController extends AppController
@@ -23,10 +25,22 @@ final class PlaceController extends AppController
         $maxNoise = (int)($_GET['max_noise'] ?? 60);
         $maxNoise = max(20, min(60, $maxNoise));
         $filteredPlaces = $this->places->filter($search, $category, $maxNoise);
+        $placesList = array_map(
+            static fn (Place $place): array => [
+                'id' => $place->id,
+                'name' => $place->name,
+                'category' => $place->category,
+                'noiseDb' => $place->noiseDb,
+                'light' => $place->light,
+                'crowd' => $place->crowd,
+                'location' => $place->location,
+            ],
+            $filteredPlaces,
+        );
 
         $this->render('places', [
             'pageTitle' => 'Katalog Cichych Stref',
-            'placesList' => $filteredPlaces,
+            'placesList' => $placesList,
             'search' => $search,
             'category' => $category,
             'maxNoise' => $maxNoise,
@@ -48,20 +62,25 @@ final class PlaceController extends AppController
         }
 
         $this->render('place', [
-            'pageTitle' => $place['name'],
+            'pageTitle' => $place->name,
             'placeId' => $id,
-            'placeName' => $place['name'],
-            'placeCategory' => $place['category'],
-            'placeLocation' => $place['location'],
-            'noiseLevel' => $place['noiseLevel'],
-            'sensoryScore' => $place['sensoryScore'],
-            'lastUpdated' => $place['lastUpdated'],
-            'placeLight' => $place['light'],
-            'placeCrowd' => $place['crowd'],
-            'placeScent' => $place['scent'],
-            'quietHours' => $place['quietHours'],
-            'noiseHistory' => $place['noiseHistory'],
-            'placeReview' => $place['review'],
+            'placeName' => $place->name,
+            'placeCategory' => $place->category,
+            'placeLocation' => $place->location,
+            'noiseLevel' => $place->noiseDb,
+            'sensoryScore' => $place->sensoryScore,
+            'lastUpdated' => $place->lastUpdated,
+            'placeLight' => $place->light,
+            'placeCrowd' => $place->crowd,
+            'placeScent' => $place->scent,
+            'quietHours' => $place->quietHours,
+            'noiseHistory' => $place->noiseHistory,
+            'placeReview' => [
+                'author' => $place->review?->author ?? '',
+                'date' => $place->review?->date ?? '',
+                'datetime' => $place->review?->datetime ?? '',
+                'text' => $place->review?->text ?? '',
+            ],
             'activePage' => 'places',
         ]);
     }
@@ -99,18 +118,24 @@ final class PlaceController extends AppController
             } elseif ($noiseDb < 20 || $noiseDb > 100) {
                 $error = 'Podaj poziom hałasu z zakresu 20–100 dB.';
             } else {
-                $placeId = $this->places->add([
-                    'name' => $submitted['name'],
-                    'category' => $allowedCategories[$submitted['category']]['label'],
-                    'categoryKey' => $allowedCategories[$submitted['category']]['key'],
-                    'noiseDb' => $noiseDb,
-                    'light' => 'Do weryfikacji',
-                    'crowd' => 'Do weryfikacji',
-                    'location' => 'Warszawa',
-                    'description' => $submitted['description'] !== ''
-                        ? $submitted['description']
-                        : 'Brak dodatkowego opisu.',
-                ]);
+                $placeId = $this->places->add(new Place(
+                    id: null,
+                    name: $submitted['name'],
+                    category: $allowedCategories[$submitted['category']]['label'],
+                    categoryKey: $allowedCategories[$submitted['category']]['key'],
+                    noiseDb: $noiseDb,
+                    light: 'Do weryfikacji',
+                    crowd: 'Do weryfikacji',
+                    location: 'Warszawa',
+                    review: new PlaceReview(
+                        author: 'Nowe zgłoszenie społeczności',
+                        date: '',
+                        datetime: '',
+                        text: $submitted['description'] !== ''
+                            ? $submitted['description']
+                            : 'Brak dodatkowego opisu.',
+                    ),
+                ));
 
                 $this->redirect('/places/' . $placeId);
             }
