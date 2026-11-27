@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Database;
 use App\PlaceRepository;
 
 final class PlaceController extends AppController
@@ -12,7 +13,7 @@ final class PlaceController extends AppController
 
     public function __construct()
     {
-        $this->places = new PlaceRepository();
+        $this->places = new PlaceRepository((new Database())->connect());
     }
 
     public function list(): void
@@ -85,10 +86,10 @@ final class PlaceController extends AppController
             $noiseDb = (int)($_POST['noise_db'] ?? 0);
 
             $allowedCategories = [
-                'park' => 'Park / Skwer',
-                'kawiarnia' => 'Cicha kawiarnia',
-                'biblioteka' => 'Biblioteka / Czytelnia',
-                'inne' => 'Inne miejsce',
+                'park' => ['label' => 'Park / Skwer', 'key' => 'park'],
+                'kawiarnia' => ['label' => 'Cicha kawiarnia', 'key' => 'cafe'],
+                'biblioteka' => ['label' => 'Biblioteka / Czytelnia', 'key' => 'library'],
+                'inne' => ['label' => 'Inne miejsce', 'key' => 'other'],
             ];
 
             if ($submitted['name'] === '') {
@@ -100,8 +101,8 @@ final class PlaceController extends AppController
             } else {
                 $placeId = $this->places->add([
                     'name' => $submitted['name'],
-                    'category' => $allowedCategories[$submitted['category']],
-                    'categoryKey' => $submitted['category'],
+                    'category' => $allowedCategories[$submitted['category']]['label'],
+                    'categoryKey' => $allowedCategories[$submitted['category']]['key'],
                     'noiseDb' => $noiseDb,
                     'light' => 'Do weryfikacji',
                     'crowd' => 'Do weryfikacji',

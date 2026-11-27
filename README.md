@@ -11,10 +11,22 @@
 ```bash
 git clone https://github.com/Bar-t-e-k/wdpai-project.git
 cd wdpai-project
+cp .env.example .env
+# Replace POSTGRES_PASSWORD and PGADMIN_DEFAULT_PASSWORD in .env.
 docker compose up --build -d
 ```
 
 Aplikacja: http://localhost:8080
+
+The local `.env` file contains configuration and must not be committed.
+`docker/db/01-create-places.sql` creates the places, measurements, and reviews
+tables and seeds the sample places when PostgreSQL initializes an empty volume.
+For an existing database volume, apply the script once after starting the
+database:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/01-create-places.sql'
+```
 
 ## 🛠️ Architektura i Komponenty
 
