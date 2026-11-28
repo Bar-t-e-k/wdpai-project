@@ -6,11 +6,6 @@ namespace App\Controller;
 
 final class AuthController extends AppController
 {
-    private const TEST_EMAIL = '123@123.com';
-    private const TEST_PASSWORD = '123';
-    private const MODERATOR_EMAIL = 'moderator@radarciszy.pl';
-    private const MODERATOR_PASSWORD = 'moderator123';
-
     public function login(): void
     {
         if ($this->isAuthenticated()) {
@@ -27,22 +22,31 @@ final class AuthController extends AppController
             $storedPassword = is_array($registeredUsers[$email] ?? null)
                 ? (string) $registeredUsers[$email]['password']
                 : null;
+            $testLoginEmail = $this->optionalEnvironmentVariable('APP_TEST_LOGIN_EMAIL');
+            $testLoginPassword = $this->optionalEnvironmentVariable('APP_TEST_LOGIN_PASSWORD');
+            $moderatorEmail = $this->optionalEnvironmentVariable('APP_MODERATOR_EMAIL');
+            $moderatorPassword = $this->optionalEnvironmentVariable('APP_MODERATOR_PASSWORD');
+            $isTestAccount = $testLoginEmail !== ''
+                && $testLoginPassword !== ''
+                && hash_equals($testLoginEmail, $email)
+                && hash_equals($testLoginPassword, $password);
+            $isModeratorAccount = $moderatorEmail !== ''
+                && $moderatorPassword !== ''
+                && hash_equals($moderatorEmail, $email)
+                && hash_equals($moderatorPassword, $password);
 
             if ($email === '' && $password === '') {
                 $error = null;
             } elseif (
-                (hash_equals(self::TEST_EMAIL, $email)
-                    && hash_equals(self::TEST_PASSWORD, $password))
-                || (hash_equals(self::MODERATOR_EMAIL, $email)
-                    && hash_equals(self::MODERATOR_PASSWORD, $password))
+                $isTestAccount
+                || $isModeratorAccount
                 || ($storedPassword !== null && password_verify($password, $storedPassword))
             ) {
                 session_regenerate_id(true);
                 $_SESSION['authenticated'] = true;
-                $_SESSION['role'] = hash_equals(self::TEST_EMAIL, $email)
-                    || hash_equals(self::MODERATOR_EMAIL, $email)
-                        ? 'moderator'
-                        : (string)($registeredUsers[$email]['role'] ?? 'user');
+                $_SESSION['role'] = $isTestAccount || $isModeratorAccount
+                    ? 'moderator'
+                    : (string) ($registeredUsers[$email]['role'] ?? 'user');
                 $this->redirect('/');
             } else {
                 $error = 'Nieprawidłowy adres e-mail lub hasło.';
@@ -53,6 +57,13 @@ final class AuthController extends AppController
             'pageTitle' => 'Logowanie — Radar Ciszy',
             'error' => $error,
         ]);
+    }
+
+    private function optionalEnvironmentVariable(string $name): string
+    {
+        $value = getenv($name);
+
+        return $value === false ? '' : $value;
     }
 
     public function register(): void
