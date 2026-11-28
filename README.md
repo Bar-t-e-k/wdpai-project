@@ -11,10 +11,24 @@
 ```bash
 git clone https://github.com/Bar-t-e-k/wdpai-project.git
 cd wdpai-project
+cp .env.example .env
+# Replace POSTGRES_PASSWORD and PGADMIN_DEFAULT_PASSWORD in .env.
 docker compose up --build -d
 ```
 
 Aplikacja: http://localhost:8080
+
+The local `.env` file contains configuration and must not be committed. The
+optional `APP_TEST_LOGIN_*` and `APP_MODERATOR_*` values are disabled when left
+blank; set them only in your ignored local `.env` if you need local test accounts.
+`docker/db/01-create-places.sql` creates the places, measurements, and reviews
+tables and seeds the sample places when PostgreSQL initializes an empty volume.
+For an existing database volume, apply the script once after starting the
+database:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/01-create-places.sql'
+```
 
 ## 🛠️ Architektura i Komponenty
 
@@ -29,6 +43,9 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
    - **`Routing.php`**: Autorski system mapowania adresów URL z obsługą parametrów dynamicznych (np. `{id}`).
    - **`AppController.php`**: Abstrakcyjna klasa bazowa zapewniająca metodę `render()` do wstrzykiwania zmiennych i renderowania widoków.
    - **Kontrolery (`src/controllers/`)**: Klasy biznesowe (np. `PlaceController`, `DefaultController`) przetwarzające zapytania.
+   - **Modele (`src/models/`)**: Obiekty `Place` i `PlaceReview` reprezentujące dane przekazywane między repozytorium i kontrolerem.
+   - **`PlaceRepository.php`**: Zapytania SQL i mapowanie rekordów PostgreSQL na modele.
+   - **`Database.php`**: Tworzenie połączenia PDO z konfiguracją przekazywaną przez zmienne środowiskowe.
 
 3. **Warstwa Prezentacji (`public/views/`)**
    - Szablony widoków z rozszerzeniem `.html.php`.
@@ -50,6 +67,9 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
 │   └── index.php        # Front Controller
 ├── src/                 # Kod źródłowy aplikacji (App\)
 │   ├── controllers/     # Kontrolery MVC
+│   ├── models/          # Modele domenowe
+│   ├── Database.php     # Połączenie PDO
+│   ├── PlaceRepository.php # Dostęp do danych miejsc
 │   ├── AppController.php# Bazowy kontroler
 │   └── Routing.php      # Engine routingu
 ├── AGENTS.md            # Instrukcje i wytyczne dla agentów AI

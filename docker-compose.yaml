@@ -34,6 +34,16 @@ services:
       dockerfile: docker/php/Dockerfile
     volumes:
       - .:/app
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_TEST_LOGIN_EMAIL: ${APP_TEST_LOGIN_EMAIL:-}
+      APP_TEST_LOGIN_PASSWORD: ${APP_TEST_LOGIN_PASSWORD:-}
+      APP_MODERATOR_EMAIL: ${APP_MODERATOR_EMAIL:-}
+      APP_MODERATOR_PASSWORD: ${APP_MODERATOR_PASSWORD:-}
     networks:
       - pg-network
 
