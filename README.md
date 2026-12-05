@@ -1,91 +1,184 @@
-## Tech stack
+# Radar Ciszy
 
-| Warstwa | Technologie |
-|---|---|
-| Backend | PHP 8.3 |
-| Serwer HTTP | Nginx |
-| Konteneryzacja | Docker Compose |
+Radar Ciszy (Quiet Radar) is a web application for finding and sharing quiet
+places. It is built with PHP and PostgreSQL and follows a lightweight
+Model-View-Controller structure.
 
-## Szybki start
+## Features
+
+- Browse and filter places by category and maximum noise level.
+- View place details, noise measurements, measurement history, and reviews.
+- Register and sign in with accounts stored in PostgreSQL.
+- Submit a new place after signing in.
+- Access the community page and a role-protected moderation page.
+- Protect form submissions with session-based CSRF tokens.
+
+## Technology
+
+| Component | Technology |
+| --- | --- |
+| Backend | PHP 8.3 with PHP-FPM |
+| Web server | Nginx |
+| Database | PostgreSQL |
+| Local environment | Docker Compose |
+| Database access | PDO with prepared statements |
+| Autoloading | Composer PSR-4 |
+
+## Requirements
+
+- Docker Desktop with Docker Compose v2.
+- Git, if cloning the repository.
+
+PHP and PostgreSQL do not need to be installed on the host.
+
+## Getting started
+
+Clone the repository and create a local environment file:
 
 ```bash
 git clone https://github.com/Bar-t-e-k/wdpai-project.git
 cd wdpai-project
 cp .env.example .env
-# Replace POSTGRES_PASSWORD and PGADMIN_DEFAULT_PASSWORD in .env.
+```
+
+In Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+Edit `.env` and replace the placeholder values for `POSTGRES_PASSWORD` and
+`PGADMIN_DEFAULT_PASSWORD`. Do not commit `.env`.
+
+Build and start the services:
+
+```bash
 docker compose up --build -d
 ```
 
-Aplikacja: http://localhost:8080
+Open the application at <http://localhost:8080>.
 
-The local `.env` file contains configuration and must not be committed. User
-accounts registered through the application are stored in PostgreSQL's `users`
-table. The optional `APP_TEST_LOGIN_*` and `APP_MODERATOR_*` values are disabled
-when left blank; set them only in your ignored local `.env` if you need local
-test accounts.
-`docker/db/01-create-places.sql` creates the places, measurements, and reviews
-tables and seeds sample places. `docker/db/02-create-users.sql` creates the
-users table. PostgreSQL runs both scripts when initializing an empty volume.
+### Local service URLs
 
-For an existing database volume, apply the users script after starting the
-database:
+| Service | Default address |
+| --- | --- |
+| Application | <http://localhost:8080> |
+| pgAdmin | <http://localhost:5050> |
+| Mailpit | <http://localhost:8025> |
+| PostgreSQL | `localhost:5433` |
+
+Ports can be changed in `.env`. PostgreSQL listens on port `5432` inside the
+Docker network.
+
+## Database setup
+
+On an empty PostgreSQL volume, the database container runs the SQL files in
+`docker/db/` during initialization:
+
+- `01-create-places.sql` creates places, measurements, and reviews, then inserts
+  sample places.
+- `02-create-users.sql` creates the users table.
+
+The initialization scripts are not rerun automatically when a database volume
+already exists. To add the users table to an existing database, start the
+services and run:
 
 ```bash
-docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-create-users.sql'
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-create-users.sql'
 ```
 
-## 🛠️ Architektura i Komponenty
+The users script uses `CREATE TABLE IF NOT EXISTS`, so it can also be applied
+again safely. If an existing database does not have the places tables, apply
+`01-create-places.sql` as well.
 
-Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation of Concerns*):
+## Accounts and access
 
-1. **Front Controller (`public/index.php`)**
-   - Jedyny punkt wejścia do aplikacji.
-   - Inicjalizuje autoloader Composera (`PSR-4`).
-   - Przekazuje żądanie do systemu routingu.
+Register through `/register`. Normal accounts are stored in the `users` table;
+passwords are stored as hashes. Sign in at `/login` and sign out using the
+**Log out** button.
 
-2. **Warstwa Logiki (`src/`)**
-   - **`Routing.php`**: Autorski system mapowania adresów URL z obsługą parametrów dynamicznych (np. `{id}`).
-   - **`AppController.php`**: Abstrakcyjna klasa bazowa zapewniająca metodę `render()` do wstrzykiwania zmiennych i renderowania widoków.
-   - **Kontrolery (`src/controllers/`)**: Klasy biznesowe (np. `PlaceController`, `DefaultController`) przetwarzające zapytania.
-   - **Modele (`src/models/`)**: Obiekty `Place`, `PlaceReview` i `User` reprezentujące dane przekazywane między repozytoriami i kontrolerami.
-   - **Repozytoria**: `PlaceRepository.php` i `UserRepository.php` obsługują zapytania SQL i mapowanie rekordów PostgreSQL na modele.
-   - **`Database.php`**: Tworzenie połączenia PDO z konfiguracją przekazywaną przez zmienne środowiskowe.
+Places and the community page are public. Adding a place requires a signed-in
+account. The moderation page requires the `moderator` or `admin` role. There
+are no built-in administrator credentials.
 
-3. **Warstwa Prezentacji (`public/views/`)**
-   - Szablony widoków z rozszerzeniem `.html.php`.
-   - Odseparowana struktura HTML korzystająca ze stylów z `public/css/`.
+For local development only, optional test accounts can be configured in the
+ignored `.env` file:
 
-4. **Infrastruktura Docker (`docker/`, `docker-compose.yaml`)**
-   - **Nginx**: Serwer WWW przekazujący żądania HTTP do PHP-FPM.
-   - **PHP-FPM**: Kontener wykonawczy z interpreterem PHP.
-   - **Database**: Kontener bazodanowy.
+| Variables | Purpose |
+| --- | --- |
+| `APP_TEST_LOGIN_EMAIL`, `APP_TEST_LOGIN_PASSWORD` | Local test account |
+| `APP_MODERATOR_EMAIL`, `APP_MODERATOR_PASSWORD` | Local moderator account |
 
-## 📁 Struktura Projektu
+Leave these variables blank to disable the corresponding accounts. Both
+configured test accounts are granted the `moderator` role. Do not use them as
+production credentials.
+
+## Main routes
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | Public | Home page |
+| `/about` | Public | About the project |
+| `/places` | Public | Browse and filter places |
+| `/places/{id}` | Public | View place details |
+| `/places/add` | Signed-in users | Submit a place |
+| `/community` | Public | Community page |
+| `/moderation` | Moderators and admins | Moderation page |
+| `/register` | Signed-out users | Create an account |
+| `/login` | Signed-out users | Sign in |
+| `/logout` | POST with a valid CSRF token | Sign out |
+
+## Project structure
 
 ```text
 .
-├── docker/              # Konfiguracja kontenerów (Dockerfile, nginx.conf)
-├── public/              # Pliki publicznie dostępne
-│   ├── css/             # Arkusze stylów CSS
-│   ├── views/           # Szablony widoków (.html.php)
-│   └── index.php        # Front Controller
-├── src/                 # Kod źródłowy aplikacji (App\)
-│   ├── controllers/     # Kontrolery MVC
-│   ├── models/          # Modele domenowe
-│   ├── UserRepository.php # Dostęp do danych użytkowników
-│   ├── Database.php     # Połączenie PDO
-│   ├── PlaceRepository.php # Dostęp do danych miejsc
-│   ├── AppController.php# Bazowy kontroler
-│   └── Routing.php      # Engine routingu
-├── AGENTS.md            # Instrukcje i wytyczne dla agentów AI
-├── docker-compose.yaml  # Definicja usług Docker
-└── composer.json        # Zarządzanie zależnościami i autoloading PSR-4
+├── docker/
+│   ├── db/                 # Database initialization scripts
+│   ├── nginx/              # Nginx image and configuration
+│   └── php/                # PHP-FPM image
+├── public/
+│   ├── css/                # Stylesheets
+│   ├── js/                 # Browser-side scripts
+│   ├── views/              # PHP presentation templates
+│   └── index.php           # Front controller and route registration
+├── src/
+│   ├── controllers/        # Application controllers
+│   ├── models/             # Place, review, and user models
+│   ├── Database.php        # PDO connection setup
+│   ├── PlaceRepository.php # Place queries and row mapping
+│   ├── Routing.php         # HTTP router
+│   └── UserRepository.php  # User queries and row mapping
+├── .env.example            # Safe local configuration template
+├── composer.json           # PSR-4 autoload configuration
+└── docker-compose.yaml     # Local service definitions
 ```
 
-## Zasady developmentu
+The front controller starts the session and dispatches requests. Controllers
+coordinate application behavior, repositories handle database queries, models
+represent domain data, and templates render HTML.
 
-- Sekrety wyłącznie w .env.
+## Development and verification
 
-## Autor
+Useful Docker Compose commands:
 
-- Bartłomiej Zięcina
+```bash
+docker compose ps
+docker compose logs -f php
+docker compose logs -f db
+docker compose exec php php -l src/controllers/AuthController.php
+docker compose exec php php -l public/views/register.html.php
+```
+
+No automated test suite is configured in the repository. For a manual smoke
+test, register an account, confirm that registration returns to the login
+page, try an incorrect password, sign in with the correct password, and sign
+out. Also check that missing or invalid CSRF tokens are rejected, signed-out
+users cannot add places or open moderation, regular users cannot open
+moderation, and the community page remains public.
+
+## Security notes
+
+- Keep database and optional test credentials in `.env`; never commit that
+  file.
+- Form submissions use CSRF tokens, and session cookies use `HttpOnly`,
+  `SameSite=Lax`, and `Secure` when the request uses HTTPS.
+- Use HTTPS in production.
+
+## Author
+
+Bartłomiej Zięcina
