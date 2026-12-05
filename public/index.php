@@ -11,6 +11,15 @@ use App\Routing;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+$isHttps = !empty($_SERVER['HTTPS'])
+    && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
 
 $routing = new Routing();
@@ -25,7 +34,7 @@ $routing->get('/login', AuthController::class, 'login');
 $routing->post('/login', AuthController::class, 'login');
 $routing->get('/register', AuthController::class, 'register');
 $routing->post('/register', AuthController::class, 'register');
-$routing->get('/logout', AuthController::class, 'logout');
+$routing->post('/logout', AuthController::class, 'logout');
 $routing->get('/places/add', PlaceController::class, 'add');
 $routing->post('/places/add', PlaceController::class, 'add');
 $routing->get('/places/{id}', PlaceController::class, 'show');

@@ -14,6 +14,7 @@
         <?php endif; ?>
 
         <form class="auth-form" action="/register" method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
             <label class="form-field" for="email">
                 <span class="form-label">Adres e-mail</span>
                 <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required autocomplete="email" placeholder="ty@przyklad.pl">

@@ -51,6 +51,29 @@ abstract class AppController
         exit;
     }
 
+    protected function csrfToken(): string
+    {
+        $token = $_SESSION['csrf_token'] ?? null;
+
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION['csrf_token'] = $token;
+        }
+
+        return $token;
+    }
+
+    protected function isCsrfTokenValid(): bool
+    {
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        $submittedToken = $_POST['csrf_token'] ?? null;
+
+        return is_string($sessionToken)
+            && $sessionToken !== ''
+            && is_string($submittedToken)
+            && hash_equals($sessionToken, $submittedToken);
+    }
+
     protected function render(string $template, array $variables = []): void
     {
         $templatePath = dirname(__DIR__, 2) . '/public/views/' . $template . '.html.php';
@@ -59,6 +82,7 @@ abstract class AppController
             throw new \RuntimeException('View not found: ' . $template);
         }
 
+        $variables['csrfToken'] = $this->csrfToken();
         extract($variables, EXTR_SKIP);
 
         ob_start();

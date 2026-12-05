@@ -12,6 +12,7 @@
         <section class="surface-card">
             <h2>Formularz dodawania mikrolokalizacji</h2>
             <form action="/places/add" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                 <?php if ($error !== null): ?>
                     <p class="form-error" role="alert"><?= htmlspecialchars($error) ?></p>
                 <?php endif; ?>
