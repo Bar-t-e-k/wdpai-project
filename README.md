@@ -22,12 +22,14 @@ The local `.env` file contains configuration and must not be committed. The
 optional `APP_TEST_LOGIN_*` and `APP_MODERATOR_*` values are disabled when left
 blank; set them only in your ignored local `.env` if you need local test accounts.
 `docker/db/01-create-places.sql` creates the places, measurements, and reviews
-tables and seeds the sample places when PostgreSQL initializes an empty volume.
-For an existing database volume, apply the script once after starting the
+tables and seeds sample places. `docker/db/02-create-users.sql` creates the
+users table. PostgreSQL runs both scripts when initializing an empty volume.
+
+For an existing database volume, apply the users script after starting the
 database:
 
 ```bash
-docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/01-create-places.sql'
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-create-users.sql'
 ```
 
 ## 🛠️ Architektura i Komponenty
@@ -43,8 +45,8 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
    - **`Routing.php`**: Autorski system mapowania adresów URL z obsługą parametrów dynamicznych (np. `{id}`).
    - **`AppController.php`**: Abstrakcyjna klasa bazowa zapewniająca metodę `render()` do wstrzykiwania zmiennych i renderowania widoków.
    - **Kontrolery (`src/controllers/`)**: Klasy biznesowe (np. `PlaceController`, `DefaultController`) przetwarzające zapytania.
-   - **Modele (`src/models/`)**: Obiekty `Place` i `PlaceReview` reprezentujące dane przekazywane między repozytorium i kontrolerem.
-   - **`PlaceRepository.php`**: Zapytania SQL i mapowanie rekordów PostgreSQL na modele.
+   - **Modele (`src/models/`)**: Obiekty `Place`, `PlaceReview` i `User` reprezentujące dane przekazywane między repozytoriami i kontrolerami.
+   - **Repozytoria**: `PlaceRepository.php` i `UserRepository.php` obsługują zapytania SQL i mapowanie rekordów PostgreSQL na modele.
    - **`Database.php`**: Tworzenie połączenia PDO z konfiguracją przekazywaną przez zmienne środowiskowe.
 
 3. **Warstwa Prezentacji (`public/views/`)**
@@ -68,6 +70,7 @@ Aplikacja charakteryzuje się czystym podziałem odpowiedzialności (*Separation
 ├── src/                 # Kod źródłowy aplikacji (App\)
 │   ├── controllers/     # Kontrolery MVC
 │   ├── models/          # Modele domenowe
+│   ├── UserRepository.php # Dostęp do danych użytkowników
 │   ├── Database.php     # Połączenie PDO
 │   ├── PlaceRepository.php # Dostęp do danych miejsc
 │   ├── AppController.php# Bazowy kontroler
