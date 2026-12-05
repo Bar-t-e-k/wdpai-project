@@ -18,9 +18,11 @@ docker compose up --build -d
 
 Aplikacja: http://localhost:8080
 
-The local `.env` file contains configuration and must not be committed. The
-optional `APP_TEST_LOGIN_*` and `APP_MODERATOR_*` values are disabled when left
-blank; set them only in your ignored local `.env` if you need local test accounts.
+The local `.env` file contains configuration and must not be committed. User
+accounts registered through the application are stored in PostgreSQL's `users`
+table. The optional `APP_TEST_LOGIN_*` and `APP_MODERATOR_*` values are disabled
+when left blank; set them only in your ignored local `.env` if you need local
+test accounts.
 `docker/db/01-create-places.sql` creates the places, measurements, and reviews
 tables and seeds sample places. `docker/db/02-create-users.sql` creates the
 users table. PostgreSQL runs both scripts when initializing an empty volume.

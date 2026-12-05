@@ -9,7 +9,11 @@ use App\Controller\CommunityController;
 use App\Controller\ModerationController;
 use App\Routing;
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+$autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+if (!isset($autoload->getPrefixesPsr4()['App\\Model\\'])) {
+    $autoload->addPsr4('App\\Model\\', dirname(__DIR__) . '/src/models/');
+}
 
 $isHttps = !empty($_SERVER['HTTPS'])
     && strtolower((string) $_SERVER['HTTPS']) !== 'off';
