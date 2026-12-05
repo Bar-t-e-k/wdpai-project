@@ -97,47 +97,52 @@ final class PlaceController extends AppController
         ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $submitted = [
-                'name' => trim((string)($_POST['name'] ?? '')),
-                'category' => (string)($_POST['category'] ?? ''),
-                'description' => trim((string)($_POST['description'] ?? '')),
-            ];
-            $noiseDb = (int)($_POST['noise_db'] ?? 0);
-
-            $allowedCategories = [
-                'park' => ['label' => 'Park / Skwer', 'key' => 'park'],
-                'kawiarnia' => ['label' => 'Cicha kawiarnia', 'key' => 'cafe'],
-                'biblioteka' => ['label' => 'Biblioteka / Czytelnia', 'key' => 'library'],
-                'inne' => ['label' => 'Inne miejsce', 'key' => 'other'],
-            ];
-
-            if ($submitted['name'] === '') {
-                $error = 'Podaj nazwę miejsca.';
-            } elseif (!isset($allowedCategories[$submitted['category']])) {
-                $error = 'Wybierz poprawną kategorię.';
-            } elseif ($noiseDb < 20 || $noiseDb > 100) {
-                $error = 'Podaj poziom hałasu z zakresu 20–100 dB.';
+            if (!$this->isCsrfTokenValid()) {
+                http_response_code(403);
+                $error = 'Formularz wygasł lub jest nieprawidłowy. Odśwież stronę i spróbuj ponownie.';
             } else {
-                $placeId = $this->places->add(new Place(
-                    id: null,
-                    name: $submitted['name'],
-                    category: $allowedCategories[$submitted['category']]['label'],
-                    categoryKey: $allowedCategories[$submitted['category']]['key'],
-                    noiseDb: $noiseDb,
-                    light: 'Do weryfikacji',
-                    crowd: 'Do weryfikacji',
-                    location: 'Warszawa',
-                    review: new PlaceReview(
-                        author: 'Nowe zgłoszenie społeczności',
-                        date: '',
-                        datetime: '',
-                        text: $submitted['description'] !== ''
-                            ? $submitted['description']
-                            : 'Brak dodatkowego opisu.',
-                    ),
-                ));
+                $submitted = [
+                    'name' => trim((string)($_POST['name'] ?? '')),
+                    'category' => (string)($_POST['category'] ?? ''),
+                    'description' => trim((string)($_POST['description'] ?? '')),
+                ];
+                $noiseDb = (int)($_POST['noise_db'] ?? 0);
 
-                $this->redirect('/places/' . $placeId);
+                $allowedCategories = [
+                    'park' => ['label' => 'Park / Skwer', 'key' => 'park'],
+                    'kawiarnia' => ['label' => 'Cicha kawiarnia', 'key' => 'cafe'],
+                    'biblioteka' => ['label' => 'Biblioteka / Czytelnia', 'key' => 'library'],
+                    'inne' => ['label' => 'Inne miejsce', 'key' => 'other'],
+                ];
+
+                if ($submitted['name'] === '') {
+                    $error = 'Podaj nazwę miejsca.';
+                } elseif (!isset($allowedCategories[$submitted['category']])) {
+                    $error = 'Wybierz poprawną kategorię.';
+                } elseif ($noiseDb < 20 || $noiseDb > 100) {
+                    $error = 'Podaj poziom hałasu z zakresu 20–100 dB.';
+                } else {
+                    $placeId = $this->places->add(new Place(
+                        id: null,
+                        name: $submitted['name'],
+                        category: $allowedCategories[$submitted['category']]['label'],
+                        categoryKey: $allowedCategories[$submitted['category']]['key'],
+                        noiseDb: $noiseDb,
+                        light: 'Do weryfikacji',
+                        crowd: 'Do weryfikacji',
+                        location: 'Warszawa',
+                        review: new PlaceReview(
+                            author: 'Nowe zgłoszenie społeczności',
+                            date: '',
+                            datetime: '',
+                            text: $submitted['description'] !== ''
+                                ? $submitted['description']
+                                : 'Brak dodatkowego opisu.',
+                        ),
+                    ));
+
+                    $this->redirect('/places/' . $placeId);
+                }
             }
         }
 

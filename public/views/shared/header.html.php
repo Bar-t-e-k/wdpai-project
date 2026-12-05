@@ -21,7 +21,10 @@
                     <a class="header-actions__link <?= ($activePage ?? '') === 'moderation' ? 'active' : '' ?>" href="/moderation">Moderacja</a>
                 <?php endif; ?>
                 <a href="/places/add" class="btn-primary header-actions__primary">+ Zarejestruj obiekt</a>
-                <a class="header-actions__link" href="/logout">Wyloguj</a>
+                <form action="/logout" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                    <button class="header-actions__link header-actions__logout" type="submit">Wyloguj</button>
+                </form>
             <?php else: ?>
                 <a href="/login" class="btn-primary header-actions__primary">Zaloguj</a>
                 <a class="header-actions__link" href="/register">Rejestracja</a>
