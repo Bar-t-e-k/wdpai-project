@@ -6,12 +6,7 @@
             <p>Stwórz konto i pomagaj innym odnajdywać spokojne miejsca w mieście.</p>
         </header>
 
-        <?php if ($error !== null): ?>
-            <p class="form-error" role="alert">
-                <span aria-hidden="true">!</span>
-                <?= htmlspecialchars($error) ?>
-            </p>
-        <?php endif; ?>
+        <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
         <form class="auth-form" action="/register" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">

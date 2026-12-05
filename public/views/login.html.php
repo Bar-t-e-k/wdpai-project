@@ -6,12 +6,7 @@
             <p>Zaloguj się, aby odkrywać ciche miejsca i dodawać własne pomiary.</p>
         </header>
 
-        <?php if ($error !== null): ?>
-            <p class="form-error" role="alert">
-                <span aria-hidden="true">!</span>
-                <?= htmlspecialchars($error) ?>
-            </p>
-        <?php endif; ?>
+        <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
         <form class="auth-form" action="/login" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">

@@ -13,9 +13,7 @@
             <h2>Formularz dodawania mikrolokalizacji</h2>
             <form action="/places/add" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
-                <?php if ($error !== null): ?>
-                    <p class="form-error" role="alert"><?= htmlspecialchars($error) ?></p>
-                <?php endif; ?>
+                <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
                 <p>
                     <label for="name">Nazwa azylu:</label><br>
