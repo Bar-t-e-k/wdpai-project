@@ -15,8 +15,11 @@ if (!isset($autoload->getPrefixesPsr4()['App\\Model\\'])) {
     $autoload->addPsr4('App\\Model\\', dirname(__DIR__) . '/src/models/');
 }
 
-$isHttps = !empty($_SERVER['HTTPS'])
-    && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+$forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+$isHttps = (!empty($_SERVER['HTTPS'])
+        && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || (is_string($forwardedProto)
+        && strtolower(trim($forwardedProto)) === 'https');
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
