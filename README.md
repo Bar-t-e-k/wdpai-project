@@ -98,6 +98,13 @@ account. The moderation page requires the `moderator` or `admin` role. There
 are no built-in administrator credentials; assign elevated roles through the
 `users.role` column in the database.
 
+When HTTPS terminates at a reverse proxy, configure it to overwrite
+`X-Forwarded-Proto` with the original request scheme (`https` for HTTPS).
+Nginx forwards this header to PHP, which uses it to set the session cookie's
+`Secure` flag. Keep the Nginx/PHP backend inaccessible to untrusted clients so
+they cannot supply this header directly. For local HTTP, the `Secure` flag
+remains disabled.
+
 ## Main routes
 
 | Route | Access | Purpose |
