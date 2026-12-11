@@ -27,39 +27,21 @@ final class AuthController extends AppController
             } else {
                 $email = strtolower(trim((string) ($_POST['email'] ?? '')));
                 $password = (string) ($_POST['password'] ?? '');
-                $testLoginEmail = $this->optionalEnvironmentVariable('APP_TEST_LOGIN_EMAIL');
-                $testLoginPassword = $this->optionalEnvironmentVariable('APP_TEST_LOGIN_PASSWORD');
-                $moderatorEmail = $this->optionalEnvironmentVariable('APP_MODERATOR_EMAIL');
-                $moderatorPassword = $this->optionalEnvironmentVariable('APP_MODERATOR_PASSWORD');
-                $isTestAccount = $testLoginEmail !== ''
-                    && $testLoginPassword !== ''
-                    && hash_equals(strtolower($testLoginEmail), $email)
-                    && hash_equals($testLoginPassword, $password);
-                $isModeratorAccount = $moderatorEmail !== ''
-                    && $moderatorPassword !== ''
-                    && hash_equals(strtolower($moderatorEmail), $email)
-                    && hash_equals($moderatorPassword, $password);
                 $user = null;
 
-                if (!$isTestAccount && !$isModeratorAccount && $email !== '' && $password !== '') {
+                if ($email !== '' && $password !== '') {
                     $user = $this->users()->findByEmail($email);
                 }
 
-                if (
-                    $isTestAccount
-                    || $isModeratorAccount
-                    || ($user !== null && password_verify($password, $user->getPasswordHash()))
-                ) {
+                if ($user !== null && password_verify($password, $user->getPasswordHash())) {
                     session_regenerate_id(true);
                     $_SESSION['authenticated'] = true;
-                    $_SESSION['role'] = $isTestAccount || $isModeratorAccount
-                        ? 'moderator'
-                        : ($user?->getRole() ?? 'user');
+                    $_SESSION['role'] = $user->getRole();
                     unset($_SESSION['registered_users']);
-                    $_SESSION['user_id'] = $user?->getId();
+                    $_SESSION['user_id'] = $user->getId();
                     $_SESSION['email'] = $email;
-                    $_SESSION['username'] = $user?->getUsername() ?? $email;
-                    $_SESSION['full_name'] = $user?->getFullName();
+                    $_SESSION['username'] = $user->getUsername();
+                    $_SESSION['full_name'] = $user->getFullName();
                     $this->redirect('/places');
                 } else {
                     $error = 'Nieprawidłowy adres e-mail lub hasło.';
@@ -71,13 +53,6 @@ final class AuthController extends AppController
             'pageTitle' => 'Logowanie — Radar Ciszy',
             'error' => $error,
         ]);
-    }
-
-    private function optionalEnvironmentVariable(string $name): string
-    {
-        $value = getenv($name);
-
-        return $value === false ? '' : $value;
     }
 
     private function users(): UserRepository

@@ -89,24 +89,14 @@ again safely. If an existing database does not have the places tables, apply
 ## Accounts and access
 
 Register through `/register`. Normal accounts are stored in the `users` table;
-passwords are stored as hashes. Sign in at `/login` and sign out using the
-**Log out** button.
+passwords are stored as hashes. All accounts, including moderators and admins,
+sign in through `/login` and are authenticated against the stored password
+hash. Sign out using the **Log out** button.
 
 Places and the community page are public. Adding a place requires a signed-in
 account. The moderation page requires the `moderator` or `admin` role. There
-are no built-in administrator credentials.
-
-For local development only, optional test accounts can be configured in the
-ignored `.env` file:
-
-| Variables | Purpose |
-| --- | --- |
-| `APP_TEST_LOGIN_EMAIL`, `APP_TEST_LOGIN_PASSWORD` | Local test account |
-| `APP_MODERATOR_EMAIL`, `APP_MODERATOR_PASSWORD` | Local moderator account |
-
-Leave these variables blank to disable the corresponding accounts. Both
-configured test accounts are granted the `moderator` role. Do not use them as
-production credentials.
+are no built-in administrator credentials; assign elevated roles through the
+`users.role` column in the database.
 
 ## Main routes
 
