@@ -174,6 +174,8 @@ moderation, and the community page remains public.
   file.
 - Form submissions use CSRF tokens, and session cookies use `HttpOnly`,
   `SameSite=Lax`, and `Secure` when the request uses HTTPS.
+- PHP-FPM does not display errors to users, logs errors, and excludes function
+  arguments from exception traces.
 - Use HTTPS in production.
 
 ## Author
