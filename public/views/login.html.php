@@ -9,7 +9,7 @@
         <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
         <form class="auth-form" action="/login" method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <label class="form-field" for="email">
                 <span class="form-label">Adres e-mail</span>
                 <input class="form-control" type="email" id="email" name="email" required autocomplete="email" placeholder="ty@przyklad.pl">

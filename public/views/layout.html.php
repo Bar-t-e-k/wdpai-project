@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle ?? 'Radar Ciszy') ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? 'Radar Ciszy', ENT_QUOTES, 'UTF-8') ?></title>
     <script>
     (function () {
         const storageKey = 'theme';

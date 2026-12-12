@@ -22,7 +22,7 @@
                 <?php endif; ?>
                 <a href="/places/add" class="btn-primary header-actions__primary">+ Zarejestruj obiekt</a>
                 <form action="/logout" method="POST">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <button class="header-actions__link header-actions__logout" type="submit">Wyloguj</button>
                 </form>
             <?php else: ?>

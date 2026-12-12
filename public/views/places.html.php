@@ -2,7 +2,7 @@
     <header class="places-heading">
         <div>
             <span class="places-eyebrow">Wyszukiwarka i porównywarka</span>
-            <h1><?= htmlspecialchars($pageTitle) ?></h1>
+            <h1><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
         </div>
         <a class="btn-primary" href="/places/add">+ Zarejestruj pomiar</a>
     </header>
@@ -14,7 +14,7 @@
                 type="search"
                 id="search"
                 name="search"
-                value="<?= htmlspecialchars($search) ?>"
+                value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
                 placeholder="Nazwa, dzielnica lub kategoria"
             >
         </label>
@@ -60,19 +60,19 @@
                                 <span class="tag <?= (int)$place['noiseDb'] <= 30 ? 'tag-cyan' : '' ?>">
                                     <?= (int)$place['noiseDb'] ?> dB
                                 </span>
-                                <span class="place-result__category"><?= htmlspecialchars($place['category']) ?></span>
+                                <span class="place-result__category"><?= htmlspecialchars($place['category'], ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
-                            <h3><?= htmlspecialchars($place['name']) ?></h3>
-                            <p><?= htmlspecialchars($place['location']) ?></p>
+                            <h3><?= htmlspecialchars($place['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p><?= htmlspecialchars($place['location'], ENT_QUOTES, 'UTF-8') ?></p>
 
                             <dl class="place-result__metrics">
                                 <div>
                                     <dt>Światło</dt>
-                                    <dd><?= htmlspecialchars($place['light']) ?></dd>
+                                    <dd><?= htmlspecialchars($place['light'], ENT_QUOTES, 'UTF-8') ?></dd>
                                 </div>
                                 <div>
                                     <dt>Zagęszczenie</dt>
-                                    <dd><?= htmlspecialchars($place['crowd']) ?></dd>
+                                    <dd><?= htmlspecialchars($place['crowd'], ENT_QUOTES, 'UTF-8') ?></dd>
                                 </div>
                             </dl>
                         </div>

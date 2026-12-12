@@ -12,12 +12,12 @@
         <section class="surface-card">
             <h2>Formularz dodawania mikrolokalizacji</h2>
             <form action="/places/add" method="POST">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
                 <p>
                     <label for="name">Nazwa azylu:</label><br>
-                    <input class="form-control-full" type="text" id="name" name="name" required value="<?= htmlspecialchars($submitted['name']) ?>" placeholder="np. Zakątek w Ogrodzie Botanicznym">
+                    <input class="form-control-full" type="text" id="name" name="name" required value="<?= htmlspecialchars($submitted['name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="np. Zakątek w Ogrodzie Botanicznym">
                 </p>
 
                 <p>
@@ -38,7 +38,7 @@
 
                 <p>
                     <label for="description">Opis właściwości sensorycznych:</label><br>
-                    <textarea class="form-control-full" id="description" name="description" rows="4" placeholder="Opisz oświetlenie, poziom hałasu, obecność tłumu..."><?= htmlspecialchars($submitted['description']) ?></textarea>
+                    <textarea class="form-control-full" id="description" name="description" rows="4" placeholder="Opisz oświetlenie, poziom hałasu, obecność tłumu..."><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                 </p>
 
                 <button type="submit">Zapisz zgłoszenie</button>
