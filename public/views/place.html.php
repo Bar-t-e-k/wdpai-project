@@ -2,14 +2,14 @@
     <nav class="place-breadcrumb" aria-label="Okruszki">
         <a href="/places">Katalog miejsc</a>
         <span aria-hidden="true">→</span>
-        <span><?= htmlspecialchars($placeName) ?></span>
+        <span><?= htmlspecialchars($placeName, ENT_QUOTES, 'UTF-8') ?></span>
     </nav>
 
     <header class="place-detail-heading">
         <div>
-            <span class="place-detail-eyebrow"><?= htmlspecialchars($placeCategory) ?></span>
-            <h1><?= htmlspecialchars($placeName) ?></h1>
-            <p><?= htmlspecialchars($placeLocation) ?></p>
+            <span class="place-detail-eyebrow"><?= htmlspecialchars($placeCategory, ENT_QUOTES, 'UTF-8') ?></span>
+            <h1><?= htmlspecialchars($placeName, ENT_QUOTES, 'UTF-8') ?></h1>
+            <p><?= htmlspecialchars($placeLocation, ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="place-detail-actions">
             <a class="btn-secondary" href="/places">← Powrót</a>
@@ -25,7 +25,7 @@
                         <span class="place-detail-eyebrow">Indeks sensoryczny</span>
                         <h2 id="sensory-heading">Warunki miejsca</h2>
                     </div>
-                    <span class="sensory-score"><?= htmlspecialchars($sensoryScore) ?></span>
+                    <span class="sensory-score"><?= htmlspecialchars($sensoryScore, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <dl class="place-detail-metrics">
@@ -35,15 +35,15 @@
                     </div>
                     <div>
                         <dt>Oświetlenie</dt>
-                        <dd><?= htmlspecialchars($placeLight) ?></dd>
+                        <dd><?= htmlspecialchars($placeLight, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
                         <dt>Zagęszczenie</dt>
-                        <dd><?= htmlspecialchars($placeCrowd) ?></dd>
+                        <dd><?= htmlspecialchars($placeCrowd, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
                         <dt>Zapachy</dt>
-                        <dd><?= htmlspecialchars($placeScent) ?></dd>
+                        <dd><?= htmlspecialchars($placeScent, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                 </dl>
             </section>
@@ -54,7 +54,7 @@
                         <span class="place-detail-eyebrow">Ostatnie pomiary</span>
                         <h2 id="noise-chart-heading">Rozkład hałasu w ciągu dnia</h2>
                     </div>
-                    <span class="place-detail-verified">Weryfikacja: <?= htmlspecialchars($lastUpdated) ?></span>
+                    <span class="place-detail-verified">Weryfikacja: <?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <div class="noise-chart" aria-label="Wykres natężenia hałasu">
@@ -74,7 +74,7 @@
                     <?php endforeach; ?>
                 </div>
                 <p class="place-detail-note">
-                    Najspokojniejsze godziny: <strong><?= htmlspecialchars($quietHours) ?></strong>
+                    Najspokojniejsze godziny: <strong><?= htmlspecialchars($quietHours, ENT_QUOTES, 'UTF-8') ?></strong>
                 </p>
             </section>
 
@@ -87,12 +87,12 @@
                 </div>
                 <article class="place-review">
                     <header>
-                        <h3><?= htmlspecialchars($placeReview['author']) ?></h3>
-                        <time datetime="<?= htmlspecialchars($placeReview['datetime']) ?>">
-                            <?= htmlspecialchars($placeReview['date']) ?>
+                        <h3><?= htmlspecialchars($placeReview['author'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <time datetime="<?= htmlspecialchars($placeReview['datetime'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($placeReview['date'], ENT_QUOTES, 'UTF-8') ?>
                         </time>
                     </header>
-                    <p><?= htmlspecialchars($placeReview['text']) ?></p>
+                    <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
                 </article>
             </section>
         </main>
@@ -104,9 +104,9 @@
                 <strong><?= (int)$noiseLevel ?> dB</strong>
             </div>
             <dl>
-                <div><dt>Kategoria</dt><dd><?= htmlspecialchars($placeCategory) ?></dd></div>
-                <div><dt>Indeks</dt><dd><?= htmlspecialchars($sensoryScore) ?></dd></div>
-                <div><dt>Weryfikacja</dt><dd><?= htmlspecialchars($lastUpdated) ?></dd></div>
+                <div><dt>Kategoria</dt><dd><?= htmlspecialchars($placeCategory, ENT_QUOTES, 'UTF-8') ?></dd></div>
+                <div><dt>Indeks</dt><dd><?= htmlspecialchars($sensoryScore, ENT_QUOTES, 'UTF-8') ?></dd></div>
+                <div><dt>Weryfikacja</dt><dd><?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></dd></div>
             </dl>
             <a class="btn-primary place-detail-summary__action" href="/places">Porównaj inne miejsca</a>
         </aside>

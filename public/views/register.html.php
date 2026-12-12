@@ -9,18 +9,18 @@
         <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
         <form class="auth-form" action="/register" method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <label class="form-field" for="username">
                 <span class="form-label">Nazwa użytkownika</span>
-                <input class="form-control" type="text" id="username" name="username" value="<?= htmlspecialchars($username) ?>" maxlength="50" required autocomplete="username" placeholder="Wybierz nazwę użytkownika">
+                <input class="form-control" type="text" id="username" name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" maxlength="50" required autocomplete="username" placeholder="Wybierz nazwę użytkownika">
             </label>
             <label class="form-field" for="email">
                 <span class="form-label">Adres e-mail</span>
-                <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required autocomplete="email" placeholder="ty@przyklad.pl">
+                <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required autocomplete="email" placeholder="ty@przyklad.pl">
             </label>
             <label class="form-field" for="full_name">
                 <span class="form-label">Imię i nazwisko (opcjonalnie)</span>
-                <input class="form-control" type="text" id="full_name" name="full_name" value="<?= htmlspecialchars($fullName) ?>" maxlength="150" autocomplete="name" placeholder="Jan Kowalski">
+                <input class="form-control" type="text" id="full_name" name="full_name" value="<?= htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8') ?>" maxlength="150" autocomplete="name" placeholder="Jan Kowalski">
             </label>
             <label class="form-field" for="password">
                 <span class="form-label">Hasło</span>
