@@ -95,8 +95,14 @@ final class AuthController extends AppController
                     $error = 'Podaj poprawny adres e-mail.';
                 } elseif ($fullNameLength === false || $fullNameLength > 150) {
                     $error = 'Imię i nazwisko może mieć maksymalnie 150 znaków.';
-                } elseif ($passwordLength === false || $passwordLength < 8) {
-                    $error = 'Hasło musi mieć co najmniej 8 znaków.';
+                } elseif ($passwordLength === false || $passwordLength < 12) {
+                    $error = 'Hasło musi mieć co najmniej 12 znaków.';
+                } elseif (
+                    preg_match('/\p{L}/u', $password) !== 1
+                    || preg_match('/\p{N}/u', $password) !== 1
+                    || preg_match('/[^\p{L}\p{N}\s]/u', $password) !== 1
+                ) {
+                    $error = 'Hasło musi zawierać literę, cyfrę i znak specjalny.';
                 } elseif ($password !== $passwordConfirmation) {
                     $error = 'Hasła muszą być identyczne.';
                 } elseif ($this->users()->findByEmail($email) !== null) {

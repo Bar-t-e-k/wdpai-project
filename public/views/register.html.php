@@ -24,11 +24,11 @@
             </label>
             <label class="form-field" for="password">
                 <span class="form-label">Hasło</span>
-                <input class="form-control" type="password" id="password" name="password" minlength="8" required autocomplete="new-password" placeholder="Minimum 8 znaków">
+                <input class="form-control" type="password" id="password" name="password" minlength="12" required autocomplete="new-password" placeholder="Minimum 12 znaków, litera, cyfra i znak specjalny">
             </label>
             <label class="form-field" for="password_confirmation">
                 <span class="form-label">Powtórz hasło</span>
-                <input class="form-control" type="password" id="password_confirmation" name="password_confirmation" minlength="8" required autocomplete="new-password" placeholder="Wpisz hasło ponownie">
+                <input class="form-control" type="password" id="password_confirmation" name="password_confirmation" minlength="12" required autocomplete="new-password" placeholder="Wpisz hasło ponownie">
             </label>
             <button class="form-submit btn-primary" type="submit">Utwórz konto <span aria-hidden="true">→</span></button>
         </form>
