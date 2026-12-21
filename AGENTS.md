@@ -1,39 +1,38 @@
-# AGENTS.md
+# Instrukcje dla agentów
 
-## Cel i Architektura Projektu
-Aplikacja internetowa oparta na własnym wzorcu **MVC (Model-View-Controller)** uruchamiana w środowisku **Docker** (Nginx + PHP-FPM + Baza danych).
+## Projekt
 
-## Struktura Katalogów
-- `public/index.php` — **Front Controller**; punkt wejścia aplikacji, inicjalizuje autoloader i routing.
-- `public/views/*.html.php` — **Warstwa Prezentacji**; szablony HTML z osadzonym PHP (tylko wyświetlanie danych).
-- `public/css/` — Pliki ze stylami CSS.
-- `src/Routing.php` — Autorski silnik routingu (dopasowuje adresy URL i parametry dynamiczne, np. `{id}`).
-- `src/controllers/AppController.php` — Klasa bazowa kontrolerów z metodą `render()`.
-- `src/controllers/` — Kontrolery aplikacji (np. `DefaultController`, `PlaceController`).
-- `docker/` — Konfiguracja kontenerów (Dockerfile, Nginx, itp.).
+Radar Ciszy to serwerowo renderowana aplikacja PHP w lekkim wzorcu MVC, uruchamiana przez Docker Compose. Szczegóły stosu i wersje usług wynikają z `docker-compose.yaml`, plików `docker/*/Dockerfile` oraz `composer.json` — nie powielaj ich tutaj.
 
-## Konwencje i Zasady Kodowania
-- **Strict Types:** Zawsze dodawaj `declare(strict_types=1);` na początku każdego pliku PHP w `src/`.
-- **Namespace:** Główna przestrzeń nazw to `App\` (zgodna z PSR-4 i `composer.json`).
-- **Bezpieczeństwo:** 
-  - Dane przekazywane do widoków i wyświetlane w HTML zabezpieczaj przez `htmlspecialchars()`.
-  - Nigdy nie ujawniaj ani nie zapisuj haseł, tokenów ani danych z `.env`.
-- **Czystość Architektury (Separation of Concerns):**
-  - Widoki (`.html.php`) służą **wyłącznie** do prezentacji. Nie umieszczaj w nich logiki biznesowej.
-  - Kontrolery dziedziczą po `AppController` i przekazują dane do widoków za pomocą metody `render()`.
-  - Nie dodawaj zewnętrznych frameworków ani paczek przez Composera bez mojej wyraźnej zgody.
+Główne katalogi i pliki:
 
-## Zasady Pracy dla Agenta AI
-1. **Podejście iteracyjne:** Najpierw przedstaw krótki plan zmian (3–5 kroków) i wskaż pliki, które zmodyfikujesz. Niczego nie zmieniaj przed akceptacją.
-2. **Minimalny diff:** Modyfikuj tylko pliki niezbędne do realizacji zadania.
-3. **Instrukcje weryfikacji:** Po wygenerowaniu kodu zaproponuj komendy do przetestowania zmian (np. sprawdzanie składni PHP, testowanie tras w przeglądarce, `git diff`).
+- `public/index.php` — front controller, sesja i rejestracja tras.
+- `public/views/`, `public/css/`, `public/js/` — widoki, style i skrypty przeglądarkowe.
+- `src/controllers/`, `src/models/` — kontrolery i modele.
+- `src/Database.php`, `src/Routing.php` — połączenie PDO i router.
+- `src/PlaceRepository.php`, `src/UserRepository.php` — repozytoria (jeśli zostaną przeniesione, zaktualizuj tę mapę).
+- `docker/` — konfiguracja usług i skrypty inicjalizacyjne bazy w `docker/db/`.
 
-## Polecenia Robocze
-- **Uruchomienie środowiska:** `docker compose up -d`
-- **Sprawdzenie składni PHP:** `docker compose exec php php -l ścieżka/do/pliku.php`
-- **Podgląd statusu Git:** `git status` / `git diff`
+Aktualizuj tę mapę tylko wtedy, gdy zmienia się struktura katalogów. Nie twórz katalogów ani warstw wyłącznie po to, by dopasować projekt do przykładowego szablonu.
 
-## Bezpieczeństwo
-- Nie odczytuj ani nie commituj sekretów z `.env`.
-- Nie wykonuj destrukcyjnych poleceń bez potwierdzenia.
-- Nie zmieniaj wygenerowanych plików w `vendor/`.
+## Zasady kodu
+
+- Pliki PHP w `src/` rozpoczynaj od `declare(strict_types=1);`; przestrzenie nazw i autoloading muszą być zgodne z `composer.json`.
+- Zachowuj podział MVC: kontrolery koordynują żądania, repozytoria obsługują SQL, a widoki prezentują dane.
+- Parametryzuj zapytania SQL przy użyciu PDO; nie umieszczaj zapytań ani logiki biznesowej w widokach.
+- Wszystkie niezaufane dane wyświetlane w HTML escapuj przez `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`.
+- Nie dodawaj frameworków ani zależności Composer bez zgody użytkownika.
+
+## Sposób pracy agenta
+
+- Przed większą zmianą sprawdź istniejący kod, przedstaw krótki plan i listę plików, a następnie poczekaj na akceptację.
+- Wprowadzaj małe, celowane zmiany; zachowuj istniejące niezacommitowane modyfikacje użytkownika.
+- Po zmianie uruchom adekwatną, możliwie wąską weryfikację i podsumuj wynik oraz diff.
+- Gałęzie, checkpointy, commity, merge i push należą do użytkownika. Nie wykonuj ich bez wyraźnej prośby.
+
+## Bezpieczeństwo i weryfikacja
+
+- Nie odczytuj ani nie ujawniaj sekretów z `.env`; nie dodawaj sekretów do kodu.
+- Nie modyfikuj wygenerowanych plików w `vendor/`.
+- Nie wykonuj destrukcyjnych operacji, w tym usuwania wolumenów bazy, bez potwierdzenia.
+- Przydatne polecenia: `docker compose up --build -d`, `docker compose ps`, `docker compose exec -T php php -l <plik.php>`, `git status --short`, `git diff --check`.
