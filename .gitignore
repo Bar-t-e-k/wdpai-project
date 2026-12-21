@@ -1,4 +1,6 @@
 .env
+/config.php
+*.log
 .idea/
 .vscode/
 .DS_Store

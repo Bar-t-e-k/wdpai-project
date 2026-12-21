@@ -9,12 +9,14 @@ RUN apk add --no-cache \
         libzip \
         libpng \
         libjpeg-turbo \
+        oniguruma \
         postgresql-libs \
     && apk add --no-cache --virtual .build-deps \
         zlib-dev \
         libzip-dev \
         libpng-dev \
         libjpeg-turbo-dev \
+        oniguruma-dev \
         postgresql-dev \
         $PHPIZE_DEPS \
     && docker-php-ext-configure gd --with-jpeg \
@@ -23,15 +25,16 @@ RUN apk add --no-cache \
         zip \
         gd \
         bcmath \
+        mbstring \
         pgsql \
         pdo_pgsql \
     && apk del .build-deps
 
 RUN { \
-      echo 'memory_limit = -1'; \
-      echo 'upload_max_filesize = 512M'; \
-      echo 'post_max_size = 512M'; \
-      echo 'max_file_uploads = 20'; \
+      echo 'memory_limit = 128M'; \
+      echo 'upload_max_filesize = 8M'; \
+      echo 'post_max_size = 10M'; \
+      echo 'max_file_uploads = 5'; \
       echo 'display_errors = Off'; \
       echo 'display_startup_errors = Off'; \
       echo 'log_errors = On'; \
