@@ -1,4 +1,6 @@
 .env
+/config.php
+*.log
 .idea/
 .vscode/
 .DS_Store
@@ -6,3 +8,4 @@ vendor/
 node_modules/
 docker/data/
 /vendor/
+plan_realizacji_projektu_wdpai.md

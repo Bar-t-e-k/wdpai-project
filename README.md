@@ -136,10 +136,9 @@ remains disabled.
 ├── src/
 │   ├── controllers/        # Application controllers
 │   ├── models/             # Place, review, and user models
+│   ├── repositories/       # Database queries and row mapping
 │   ├── Database.php        # PDO connection setup
-│   ├── PlaceRepository.php # Place queries and row mapping
-│   ├── Routing.php         # HTTP router
-│   └── UserRepository.php  # User queries and row mapping
+│   └── Routing.php         # HTTP router
 ├── .env.example            # Safe local configuration template
 ├── composer.json           # PSR-4 autoload configuration
 └── docker-compose.yaml     # Local service definitions

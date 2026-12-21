@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Database;
-use App\UserRepository;
+use App\Repository\UserRepository;
 use PDOException;
 
 final class AuthController extends AppController
