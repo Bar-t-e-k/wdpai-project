@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Database;
 use App\Model\Place;
 use App\Model\PlaceReview;
-use App\PlaceRepository;
+use App\Repository\PlaceRepository;
 
 final class PlaceController extends AppController
 {
