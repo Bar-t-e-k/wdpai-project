@@ -10,12 +10,12 @@ final class Routing
 {
     private array $routes = [];
 
-    public function get(string $path, string $controller, string $action): void
+    public function get(string $path, AppController $controller, string $action): void
     {
         $this->add('GET', $path, $controller, $action);
     }
 
-    public function post(string $path, string $controller, string $action): void
+    public function post(string $path, AppController $controller, string $action): void
     {
         $this->add('POST', $path, $controller, $action);
     }
@@ -23,7 +23,7 @@ final class Routing
     private function add(
         string $method,
         string $path,
-        string $controller,
+        AppController $controller,
         string $action,
     ): void {
         $this->routes[] = [
@@ -82,13 +82,7 @@ final class Routing
                 $parameters,
             );
 
-            $controllerClass = $route['controller'];
-            $controller = new $controllerClass();
-
-            if (!$controller instanceof AppController) {
-                throw new \RuntimeException('Invalid controller');
-            }
-
+            $controller = $route['controller'];
             $controller->{$route['action']}(...$parameters);
 
             return true;

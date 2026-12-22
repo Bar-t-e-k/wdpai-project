@@ -29,22 +29,28 @@ session_set_cookie_params([
 ]);
 session_start();
 
+$defaultController = new DefaultController();
+$authController = new AuthController();
+$placeController = new PlaceController();
+$communityController = new CommunityController();
+$moderationController = new ModerationController();
+
 $routing = new Routing();
 
-$routing->get('/', DefaultController::class, 'index');
-$routing->get('/about', DefaultController::class, 'about');
-$routing->get('/places', PlaceController::class, 'list');
-$routing->get('/community', CommunityController::class, 'index');
-$routing->get('/moderation', ModerationController::class, 'index');
+$routing->get('/', $defaultController, 'index');
+$routing->get('/about', $defaultController, 'about');
+$routing->get('/places', $placeController, 'list');
+$routing->get('/community', $communityController, 'index');
+$routing->get('/moderation', $moderationController, 'index');
 
-$routing->get('/login', AuthController::class, 'login');
-$routing->post('/login', AuthController::class, 'login');
-$routing->get('/register', AuthController::class, 'register');
-$routing->post('/register', AuthController::class, 'register');
-$routing->post('/logout', AuthController::class, 'logout');
-$routing->get('/places/add', PlaceController::class, 'add');
-$routing->post('/places/add', PlaceController::class, 'add');
-$routing->get('/places/{id}', PlaceController::class, 'show');
+$routing->get('/login', $authController, 'login');
+$routing->post('/login', $authController, 'login');
+$routing->get('/register', $authController, 'register');
+$routing->post('/register', $authController, 'register');
+$routing->post('/logout', $authController, 'logout');
+$routing->get('/places/add', $placeController, 'add');
+$routing->post('/places/add', $placeController, 'add');
+$routing->get('/places/{id}', $placeController, 'show');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
@@ -53,5 +59,5 @@ $routeFound = $routing->dispatch(
 
 if (!$routeFound) {
     http_response_code(404);
-    (new DefaultController())->notFound();
+    $defaultController->notFound();
 }
