@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
+
 abstract class AppController
 {
     protected function isAuthenticated(): bool
@@ -22,18 +24,25 @@ abstract class AppController
 
     protected function getUserRole(): string
     {
-        $role = (string)($_SESSION['role'] ?? 'user');
+        $role = (string)($_SESSION['role'] ?? User::ROLE_USER);
 
-        return in_array($role, ['user', 'moderator', 'admin'], true)
+        return in_array($role, [
+            User::ROLE_USER,
+            User::ROLE_MODERATOR,
+            User::ROLE_ADMIN,
+        ], true)
             ? $role
-            : 'user';
+            : User::ROLE_USER;
     }
 
     protected function requireModerator(): void
     {
         $this->requireAuthentication();
 
-        if (in_array($this->getUserRole(), ['moderator', 'admin'], true)) {
+        if (in_array($this->getUserRole(), [
+            User::ROLE_MODERATOR,
+            User::ROLE_ADMIN,
+        ], true)) {
             return;
         }
 

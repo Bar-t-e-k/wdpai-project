@@ -17,7 +17,10 @@
 
         <div class="header-actions">
             <?php if (($_SESSION['authenticated'] ?? false) === true): ?>
-                <?php if (in_array((string)($_SESSION['role'] ?? 'user'), ['moderator', 'admin'], true)): ?>
+                <?php if (in_array((string)($_SESSION['role'] ?? \App\Model\User::ROLE_USER), [
+                    \App\Model\User::ROLE_MODERATOR,
+                    \App\Model\User::ROLE_ADMIN,
+                ], true)): ?>
                     <a class="header-actions__link <?= ($activePage ?? '') === 'moderation' ? 'active' : '' ?>" href="/moderation">Moderacja</a>
                 <?php endif; ?>
                 <a href="/places/add" class="btn-primary header-actions__primary">+ Zarejestruj obiekt</a>
