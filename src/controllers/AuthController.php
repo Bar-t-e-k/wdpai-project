@@ -149,11 +149,9 @@ final class AuthController extends AppController
     public function logout(): void
     {
         if (!$this->isCsrfTokenValid()) {
-            http_response_code(403);
-            $this->render('not-found', [
-                'pageTitle' => 'Nieprawidłowy token CSRF',
-            ]);
-            return;
+            $this->forbidden(
+                'Żądanie wylogowania jest nieprawidłowe. Odśwież stronę i spróbuj ponownie.',
+            );
         }
 
         $_SESSION = [];

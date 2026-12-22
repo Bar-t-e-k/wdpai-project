@@ -62,7 +62,7 @@
   margin-top: var(--space-4);
 }
 
-.not-found-card {
+.status-card {
   margin-top: var(--space-4);
   text-align: center;
 }

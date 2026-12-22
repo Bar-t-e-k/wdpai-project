@@ -37,17 +37,31 @@ abstract class AppController
             return;
         }
 
-        http_response_code(403);
-        $this->render('not-found', [
-            'pageTitle' => 'Brak uprawnień',
-            'activePage' => 'moderation',
-        ]);
-        exit;
+        $this->forbidden(
+            'Nie masz uprawnień, aby wyświetlić tę stronę.',
+            'moderation',
+        );
     }
 
     protected function redirect(string $location): never
     {
-        header('Location: ' . $location);
+        header('Location: ' . $location, true, 303);
+        exit;
+    }
+
+    protected function forbidden(string $message, ?string $activePage = null): never
+    {
+        http_response_code(403);
+        $variables = [
+            'pageTitle' => 'Brak dostępu',
+            'message' => $message,
+        ];
+
+        if ($activePage !== null) {
+            $variables['activePage'] = $activePage;
+        }
+
+        $this->render('forbidden', $variables);
         exit;
     }
 
