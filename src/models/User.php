@@ -6,6 +6,10 @@ namespace App\Model;
 
 final readonly class User
 {
+    public const ROLE_USER = 'user';
+    public const ROLE_MODERATOR = 'moderator';
+    public const ROLE_ADMIN = 'admin';
+
     public function __construct(
         private int $id,
         private string $username,

@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Database;
 use App\Model\Place;
 use App\Model\PlaceReview;
 use App\Repository\PlaceRepository;
 
 final class PlaceController extends AppController
 {
-    private PlaceRepository $places;
-
-    public function __construct()
+    public function __construct(private readonly PlaceRepository $places)
     {
-        $this->places = new PlaceRepository((new Database())->connect());
     }
 
     public function list(): void
@@ -27,13 +23,13 @@ final class PlaceController extends AppController
         $filteredPlaces = $this->places->filter($search, $category, $maxNoise);
         $placesList = array_map(
             static fn (Place $place): array => [
-                'id' => $place->id,
-                'name' => $place->name,
-                'category' => $place->category,
-                'noiseDb' => $place->noiseDb,
-                'light' => $place->light,
-                'crowd' => $place->crowd,
-                'location' => $place->location,
+                'id' => $place->getId(),
+                'name' => $place->getName(),
+                'category' => $place->getCategory(),
+                'noiseDb' => $place->getNoiseDb(),
+                'light' => $place->getLight(),
+                'crowd' => $place->getCrowd(),
+                'location' => $place->getLocation(),
             ],
             $filteredPlaces,
         );
@@ -61,25 +57,27 @@ final class PlaceController extends AppController
             return;
         }
 
+        $review = $place->getReview();
+
         $this->render('place', [
-            'pageTitle' => $place->name,
+            'pageTitle' => $place->getName(),
             'placeId' => $id,
-            'placeName' => $place->name,
-            'placeCategory' => $place->category,
-            'placeLocation' => $place->location,
-            'noiseLevel' => $place->noiseDb,
-            'sensoryScore' => $place->sensoryScore,
-            'lastUpdated' => $place->lastUpdated,
-            'placeLight' => $place->light,
-            'placeCrowd' => $place->crowd,
-            'placeScent' => $place->scent,
-            'quietHours' => $place->quietHours,
-            'noiseHistory' => $place->noiseHistory,
+            'placeName' => $place->getName(),
+            'placeCategory' => $place->getCategory(),
+            'placeLocation' => $place->getLocation(),
+            'noiseLevel' => $place->getNoiseDb(),
+            'sensoryScore' => $place->getSensoryScore(),
+            'lastUpdated' => $place->getLastUpdated(),
+            'placeLight' => $place->getLight(),
+            'placeCrowd' => $place->getCrowd(),
+            'placeScent' => $place->getScent(),
+            'quietHours' => $place->getQuietHours(),
+            'noiseHistory' => $place->getNoiseHistory(),
             'placeReview' => [
-                'author' => $place->review?->author ?? '',
-                'date' => $place->review?->date ?? '',
-                'datetime' => $place->review?->datetime ?? '',
-                'text' => $place->review?->text ?? '',
+                'author' => $review?->getAuthor() ?? '',
+                'date' => $review?->getDate() ?? '',
+                'datetime' => $review?->getDatetime() ?? '',
+                'text' => $review?->getText() ?? '',
             ],
             'activePage' => 'places',
         ]);

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Database;
 use App\Repository\UserRepository;
 use PDOException;
 
 final class AuthController extends AppController
 {
-    private ?UserRepository $users = null;
+    public function __construct(private readonly UserRepository $users)
+    {
+    }
 
     public function login(): void
     {
@@ -31,7 +32,7 @@ final class AuthController extends AppController
                 $user = null;
 
                 if ($email !== '' && $password !== '') {
-                    $user = $this->users()->findByEmail($email);
+                    $user = $this->users->findByEmail($email);
                 }
 
                 if ($user !== null && password_verify($password, $user->getPasswordHash())) {
@@ -71,15 +72,6 @@ final class AuthController extends AppController
             $safeEmail,
             $remoteAddress,
         ));
-    }
-
-    private function users(): UserRepository
-    {
-        if ($this->users === null) {
-            $this->users = new UserRepository((new Database())->connect());
-        }
-
-        return $this->users;
     }
 
     public function register(): void
@@ -123,11 +115,11 @@ final class AuthController extends AppController
                     $error = 'Hasło musi zawierać literę, cyfrę i znak specjalny.';
                 } elseif ($password !== $passwordConfirmation) {
                     $error = 'Hasła muszą być identyczne.';
-                } elseif ($this->users()->findByEmail($email) !== null) {
+                } elseif ($this->users->findByEmail($email) !== null) {
                     $error = 'Konto z tym adresem e-mail już istnieje.';
                 } else {
                     try {
-                        $this->users()->create(
+                        $this->users->create(
                             $username,
                             $email,
                             password_hash($password, PASSWORD_DEFAULT),
@@ -157,11 +149,9 @@ final class AuthController extends AppController
     public function logout(): void
     {
         if (!$this->isCsrfTokenValid()) {
-            http_response_code(403);
-            $this->render('not-found', [
-                'pageTitle' => 'Nieprawidłowy token CSRF',
-            ]);
-            return;
+            $this->forbidden(
+                'Żądanie wylogowania jest nieprawidłowe. Odśwież stronę i spróbuj ponownie.',
+            );
         }
 
         $_SESSION = [];

@@ -10,20 +10,91 @@ final readonly class Place
      * @param list<int> $noiseHistory
      */
     public function __construct(
-        public ?int $id,
-        public string $name,
-        public string $category,
-        public string $categoryKey,
-        public int $noiseDb,
-        public string $light,
-        public string $crowd,
-        public string $location,
-        public string $sensoryScore = 'Nowe',
-        public string $lastUpdated = '',
-        public string $scent = 'Niepodano',
-        public string $quietHours = 'Do weryfikacji',
-        public array $noiseHistory = [],
-        public ?PlaceReview $review = null,
+        private ?int $id,
+        private string $name,
+        private string $category,
+        private string $categoryKey,
+        private int $noiseDb,
+        private string $light,
+        private string $crowd,
+        private string $location,
+        private string $sensoryScore = 'Nowe',
+        private string $lastUpdated = '',
+        private string $scent = 'Niepodano',
+        private string $quietHours = 'Do weryfikacji',
+        private array $noiseHistory = [],
+        private ?PlaceReview $review = null,
     ) {
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getCategory(): string
+    {
+        return $this->category;
+    }
+
+    public function getCategoryKey(): string
+    {
+        return $this->categoryKey;
+    }
+
+    public function getNoiseDb(): int
+    {
+        return $this->noiseDb;
+    }
+
+    public function getLight(): string
+    {
+        return $this->light;
+    }
+
+    public function getCrowd(): string
+    {
+        return $this->crowd;
+    }
+
+    public function getLocation(): string
+    {
+        return $this->location;
+    }
+
+    public function getSensoryScore(): string
+    {
+        return $this->sensoryScore;
+    }
+
+    public function getLastUpdated(): string
+    {
+        return $this->lastUpdated;
+    }
+
+    public function getScent(): string
+    {
+        return $this->scent;
+    }
+
+    public function getQuietHours(): string
+    {
+        return $this->quietHours;
+    }
+
+    /** @return list<int> */
+    public function getNoiseHistory(): array
+    {
+        return $this->noiseHistory;
+    }
+
+    public function getReview(): ?PlaceReview
+    {
+        return $this->review;
     }
 }

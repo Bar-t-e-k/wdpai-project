@@ -94,13 +94,13 @@ final class PlaceRepository
                  RETURNING id'
             );
             $statement->execute([
-                'name' => $place->name,
-                'category' => $place->category,
-                'category_key' => $place->categoryKey,
-                'noise_db' => $place->noiseDb,
-                'light' => $place->light,
-                'crowd' => $place->crowd,
-                'location' => $place->location,
+                'name' => $place->getName(),
+                'category' => $place->getCategory(),
+                'category_key' => $place->getCategoryKey(),
+                'noise_db' => $place->getNoiseDb(),
+                'light' => $place->getLight(),
+                'crowd' => $place->getCrowd(),
+                'location' => $place->getLocation(),
             ]);
 
             $id = (int) $statement->fetchColumn();
@@ -111,18 +111,19 @@ final class PlaceRepository
             );
             $measurement->execute([
                 'place_id' => $id,
-                'noise_db' => $place->noiseDb,
+                'noise_db' => $place->getNoiseDb(),
             ]);
 
-            if ($place->review !== null) {
+            $reviewData = $place->getReview();
+            if ($reviewData !== null) {
                 $review = $this->database->prepare(
                     'INSERT INTO place_reviews (place_id, author, review_text)
                      VALUES (:place_id, :author, :review_text)'
                 );
                 $review->execute([
                     'place_id' => $id,
-                    'author' => $place->review->author,
-                    'review_text' => $place->review->text,
+                    'author' => $reviewData->getAuthor(),
+                    'review_text' => $reviewData->getText(),
                 ]);
             }
 
@@ -141,7 +142,7 @@ final class PlaceRepository
     public function update(int $id, Place $place): bool
     {
         $this->database->beginTransaction();
-        $noiseDb = $place->noiseDb;
+        $noiseDb = $place->getNoiseDb();
 
         try {
             $current = $this->database->prepare(
@@ -173,13 +174,13 @@ final class PlaceRepository
             );
             $statement->execute([
                 'id' => $id,
-                'name' => $place->name,
-                'category' => $place->category,
-                'category_key' => $place->categoryKey,
+                'name' => $place->getName(),
+                'category' => $place->getCategory(),
+                'category_key' => $place->getCategoryKey(),
                 'noise_db' => $noiseDb,
-                'light' => $place->light,
-                'crowd' => $place->crowd,
-                'location' => $place->location,
+                'light' => $place->getLight(),
+                'crowd' => $place->getCrowd(),
+                'location' => $place->getLocation(),
             ]);
 
             if ((int) $currentNoise !== $noiseDb) {
@@ -230,7 +231,7 @@ final class PlaceRepository
             $rows,
         );
         $placeIds = array_map(
-            static fn (Place $place): int => $place->id ?? 0,
+            static fn (Place $place): int => $place->getId() ?? 0,
             $places,
         );
         $placeIndexes = array_flip($placeIds);
@@ -274,18 +275,18 @@ final class PlaceRepository
 
         foreach ($places as $index => $place) {
             $places[$index] = new Place(
-                id: $place->id,
-                name: $place->name,
-                category: $place->category,
-                categoryKey: $place->categoryKey,
-                noiseDb: $place->noiseDb,
-                light: $place->light,
-                crowd: $place->crowd,
-                location: $place->location,
-                sensoryScore: $place->sensoryScore,
-                lastUpdated: $place->lastUpdated,
-                scent: $place->scent,
-                quietHours: $place->quietHours,
+                id: $place->getId(),
+                name: $place->getName(),
+                category: $place->getCategory(),
+                categoryKey: $place->getCategoryKey(),
+                noiseDb: $place->getNoiseDb(),
+                light: $place->getLight(),
+                crowd: $place->getCrowd(),
+                location: $place->getLocation(),
+                sensoryScore: $place->getSensoryScore(),
+                lastUpdated: $place->getLastUpdated(),
+                scent: $place->getScent(),
+                quietHours: $place->getQuietHours(),
                 noiseHistory: $noiseHistoryByPlace[$index] ?? [],
                 review: $reviewByPlace[$index] ?? null,
             );
