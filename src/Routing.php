@@ -5,31 +5,32 @@ declare(strict_types=1);
 namespace App;
 
 use App\Controller\AppController;
+use Closure;
 
 final class Routing
 {
     private array $routes = [];
 
-    public function get(string $path, AppController $controller, string $action): void
+    public function get(string $path, Closure $controllerFactory, string $action): void
     {
-        $this->add('GET', $path, $controller, $action);
+        $this->add('GET', $path, $controllerFactory, $action);
     }
 
-    public function post(string $path, AppController $controller, string $action): void
+    public function post(string $path, Closure $controllerFactory, string $action): void
     {
-        $this->add('POST', $path, $controller, $action);
+        $this->add('POST', $path, $controllerFactory, $action);
     }
 
     private function add(
         string $method,
         string $path,
-        AppController $controller,
+        Closure $controllerFactory,
         string $action,
     ): void {
         $this->routes[] = [
             'method' => $method,
             'pattern' => $this->createPattern($path),
-            'controller' => $controller,
+            'controllerFactory' => $controllerFactory,
             'action' => $action,
         ];
     }
@@ -82,7 +83,12 @@ final class Routing
                 $parameters,
             );
 
-            $controller = $route['controller'];
+            $controller = ($route['controllerFactory'])();
+
+            if (!$controller instanceof AppController) {
+                throw new \RuntimeException('Invalid controller');
+            }
+
             $controller->{$route['action']}(...$parameters);
 
             return true;

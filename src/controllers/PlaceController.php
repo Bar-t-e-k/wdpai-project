@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Database;
 use App\Model\Place;
 use App\Model\PlaceReview;
 use App\Repository\PlaceRepository;
 
 final class PlaceController extends AppController
 {
-    private PlaceRepository $places;
-
-    public function __construct()
+    public function __construct(private readonly PlaceRepository $places)
     {
-        $this->places = new PlaceRepository((new Database())->connect());
     }
 
     public function list(): void

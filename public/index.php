@@ -7,6 +7,9 @@ use App\Controller\AuthController;
 use App\Controller\PlaceController;
 use App\Controller\CommunityController;
 use App\Controller\ModerationController;
+use App\Database;
+use App\Repository\PlaceRepository;
+use App\Repository\UserRepository;
 use App\Routing;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -29,28 +32,33 @@ session_set_cookie_params([
 ]);
 session_start();
 
-$defaultController = new DefaultController();
-$authController = new AuthController();
-$placeController = new PlaceController();
-$communityController = new CommunityController();
-$moderationController = new ModerationController();
+$database = new Database();
+$defaultControllerFactory = static fn (): DefaultController => new DefaultController();
+$authControllerFactory = static function () use ($database): AuthController {
+    return new AuthController(new UserRepository($database->connect()));
+};
+$placeControllerFactory = static function () use ($database): PlaceController {
+    return new PlaceController(new PlaceRepository($database->connect()));
+};
+$communityControllerFactory = static fn (): CommunityController => new CommunityController();
+$moderationControllerFactory = static fn (): ModerationController => new ModerationController();
 
 $routing = new Routing();
 
-$routing->get('/', $defaultController, 'index');
-$routing->get('/about', $defaultController, 'about');
-$routing->get('/places', $placeController, 'list');
-$routing->get('/community', $communityController, 'index');
-$routing->get('/moderation', $moderationController, 'index');
+$routing->get('/', $defaultControllerFactory, 'index');
+$routing->get('/about', $defaultControllerFactory, 'about');
+$routing->get('/places', $placeControllerFactory, 'list');
+$routing->get('/community', $communityControllerFactory, 'index');
+$routing->get('/moderation', $moderationControllerFactory, 'index');
 
-$routing->get('/login', $authController, 'login');
-$routing->post('/login', $authController, 'login');
-$routing->get('/register', $authController, 'register');
-$routing->post('/register', $authController, 'register');
-$routing->post('/logout', $authController, 'logout');
-$routing->get('/places/add', $placeController, 'add');
-$routing->post('/places/add', $placeController, 'add');
-$routing->get('/places/{id}', $placeController, 'show');
+$routing->get('/login', $authControllerFactory, 'login');
+$routing->post('/login', $authControllerFactory, 'login');
+$routing->get('/register', $authControllerFactory, 'register');
+$routing->post('/register', $authControllerFactory, 'register');
+$routing->post('/logout', $authControllerFactory, 'logout');
+$routing->get('/places/add', $placeControllerFactory, 'add');
+$routing->post('/places/add', $placeControllerFactory, 'add');
+$routing->get('/places/{id}', $placeControllerFactory, 'show');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
@@ -59,5 +67,6 @@ $routeFound = $routing->dispatch(
 
 if (!$routeFound) {
     http_response_code(404);
-    $defaultController->notFound();
+    $notFoundController = $defaultControllerFactory();
+    $notFoundController->notFound();
 }
