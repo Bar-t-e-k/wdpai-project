@@ -72,19 +72,25 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 
 - `01-create-places.sql` creates places, measurements, and reviews, then inserts
   sample places.
-- `02-create-users.sql` creates the users table.
+- `02-create-users.sql` creates the users table and a case-insensitive unique
+  index for email addresses.
+- `03-normalize-user-email.sql` safely migrates existing user tables to the same
+  email uniqueness rule. It stops without changing the schema if addresses
+  differing only by case already exist.
 
 The initialization scripts are not rerun automatically when a database volume
-already exists. To add the users table to an existing database, start the
+already exists. To apply the email migration to an existing database, start the
 services and run:
 
 ```bash
-docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/02-create-users.sql'
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/03-normalize-user-email.sql'
 ```
 
-The users script uses `CREATE TABLE IF NOT EXISTS`, so it can also be applied
-again safely. If an existing database does not have the places tables, apply
-`01-create-places.sql` as well.
+The migration is transactional and can be safely rerun. If it reports
+case-insensitive duplicates, resolve those accounts before rerunning it; the
+migration does not delete or merge users. To add the users table to an older
+database that does not have it, apply `02-create-users.sql` first. If the places
+tables are missing, apply `01-create-places.sql` as well.
 
 ## Accounts and access
 
