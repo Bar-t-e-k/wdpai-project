@@ -253,16 +253,24 @@ final class PlaceRepository
         }
 
         $review = $this->database->prepare(
-            'SELECT DISTINCT ON (place_id) place_id, author, review_text, created_at
-             FROM place_reviews
-             WHERE place_id IN (' . $placeholders . ')
-             ORDER BY place_id, created_at DESC, id DESC'
+            'SELECT DISTINCT ON (places.id)
+                 place_reviews.place_id, place_reviews.author,
+                 place_reviews.review_text, place_reviews.created_at
+             FROM places
+             LEFT JOIN place_reviews ON place_reviews.place_id = places.id
+             WHERE places.id IN (' . $placeholders . ')
+             ORDER BY places.id, place_reviews.created_at DESC NULLS LAST,
+                 place_reviews.id DESC'
         );
         $review->execute($placeIds);
 
         $reviewByPlace = [];
 
         foreach ($review->fetchAll() as $row) {
+            if ($row['place_id'] === null) {
+                continue;
+            }
+
             $placeIndex = $placeIndexes[(int) $row['place_id']];
             $reviewDate = new DateTimeImmutable((string) $row['created_at']);
             $reviewByPlace[$placeIndex] = new PlaceReview(

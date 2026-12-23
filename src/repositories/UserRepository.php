@@ -19,7 +19,7 @@ final class UserRepository
         $statement = $this->database->prepare(
             'SELECT id, username, email, password_hash, full_name, role
              FROM users
-             WHERE email = :email'
+             WHERE LOWER(email) = LOWER(:email)'
         );
         $statement->execute(['email' => $email]);
 
