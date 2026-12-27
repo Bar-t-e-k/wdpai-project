@@ -1,0 +1,5 @@
+FROM mcr.microsoft.com/devcontainers/base:ubuntu
+
+RUN useradd -m -s /bin/bash agentuser
+USER agentuser
+WORKDIR /workspace
