@@ -11,6 +11,7 @@ Główne katalogi i pliki:
 - `src/controllers/`, `src/models/` — kontrolery i modele.
 - `src/Database.php`, `src/Routing.php` — połączenie PDO i router.
 - `src/repositories/` — repozytoria dostępu do danych.
+- `src/services/` — logika usługowa i integracje infrastrukturalne.
 - `docker/` — konfiguracja usług i skrypty inicjalizacyjne bazy w `docker/db/`.
 
 Aktualizuj tę mapę tylko wtedy, gdy zmienia się struktura katalogów. Nie twórz katalogów ani warstw wyłącznie po to, by dopasować projekt do przykładowego szablonu.

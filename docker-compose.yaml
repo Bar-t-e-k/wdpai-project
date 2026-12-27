@@ -39,12 +39,17 @@ services:
       dockerfile: docker/php/Dockerfile
     volumes:
       - .:/app
+      - php-vendor:/app/vendor
     environment:
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@radarciszy.test}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Radar Ciszy}
     depends_on:
       db:
         condition: service_healthy
@@ -74,3 +79,4 @@ networks:
 
 volumes:
   pg-data:
+  php-vendor:

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\UserRepository;
+use App\Service\MailService;
 use PDOException;
+use RuntimeException;
 
 final class AuthController extends AppController
 {
-    public function __construct(private readonly UserRepository $users)
-    {
+    public function __construct(
+        private readonly UserRepository $users,
+        private readonly MailService $mailer,
+    ) {
     }
 
     public function login(): void
@@ -20,6 +24,7 @@ final class AuthController extends AppController
         }
 
         $error = null;
+        $registrationNotice = ($_GET['registered'] ?? null) === '1';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$this->isCsrfTokenValid()) {
@@ -55,6 +60,7 @@ final class AuthController extends AppController
         $this->render('login', [
             'pageTitle' => 'Logowanie — Radar Ciszy',
             'error' => $error,
+            'registrationNotice' => $registrationNotice,
         ]);
     }
 
@@ -115,8 +121,6 @@ final class AuthController extends AppController
                     $error = 'Hasło musi zawierać literę, cyfrę i znak specjalny.';
                 } elseif ($password !== $passwordConfirmation) {
                     $error = 'Hasła muszą być identyczne.';
-                } elseif ($this->users->findByEmail($email) !== null) {
-                    $error = 'Konto z tym adresem e-mail już istnieje.';
                 } else {
                     try {
                         $this->users->create(
@@ -125,14 +129,26 @@ final class AuthController extends AppController
                             password_hash($password, PASSWORD_DEFAULT),
                             $fullName !== '' ? $fullName : null,
                         );
-                        $this->redirect('/login');
                     } catch (PDOException $exception) {
                         if ($exception->getCode() !== '23505') {
                             throw $exception;
                         }
 
-                        $error = 'Konto z tym adresem e-mail już istnieje.';
+                        $this->redirect('/login?registered=1');
                     }
+
+                    try {
+                        $this->mailer->sendWelcomeEmail(
+                            $email,
+                            $fullName !== '' ? $fullName : $username,
+                        );
+                    } catch (RuntimeException $exception) {
+                        $mailError = $exception->getPrevious()?->getMessage()
+                            ?? $exception->getMessage();
+                        error_log('Welcome email delivery failed: ' . $mailError);
+                    }
+
+                    $this->redirect('/login?registered=1');
                 }
             }
         }
@@ -153,6 +169,8 @@ final class AuthController extends AppController
                 'Żądanie wylogowania jest nieprawidłowe. Odśwież stronę i spróbuj ponownie.',
             );
         }
+
+        header('Cache-Control: no-store, no-cache, must-revalidate');
 
         $_SESSION = [];
         $cookieParams = session_get_cookie_params();
