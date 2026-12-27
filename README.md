@@ -99,6 +99,12 @@ passwords are stored as hashes. All accounts, including moderators and admins,
 sign in through `/login` and are authenticated against the stored password
 hash. Sign out using the **Log out** button.
 
+Successful account creation sends a plain-text welcome email through PHPMailer
+to the local Mailpit service. View captured messages at <http://localhost:8025>.
+If SMTP is unavailable, the account remains created and the failure is logged
+server-side; the browser receives the same generic registration response used
+for an already-registered address.
+
 Places and the community page are public. Adding a place requires a signed-in
 account. The moderation page requires the `moderator` or `admin` role. There
 are no built-in administrator credentials; assign elevated roles through the
@@ -143,11 +149,22 @@ remains disabled.
 │   ├── controllers/        # Application controllers
 │   ├── models/             # Place, review, and user models
 │   ├── repositories/       # Database queries and row mapping
+│   ├── services/           # Application and infrastructure services
 │   ├── Database.php        # PDO connection setup
 │   └── Routing.php         # HTTP router
 ├── .env.example            # Safe local configuration template
-├── composer.json           # PSR-4 autoload configuration
+├── composer.json           # Composer dependencies and PSR-4 autoload configuration
+├── composer.lock           # Locked PHP dependency versions
 └── docker-compose.yaml     # Local service definitions
+```
+
+The PHP image installs locked Composer dependencies during build. The
+`php-vendor` Docker volume keeps generated dependencies separate from the
+workspace bind mount. After changing Composer dependencies, refresh that volume
+with:
+
+```bash
+docker compose run --rm --no-deps php composer install --no-dev --prefer-dist --no-interaction
 ```
 
 The front controller starts the session and dispatches requests. Controllers
@@ -182,6 +199,27 @@ moderation, and the community page remains public.
 - PHP-FPM does not display errors to users, logs errors, and excludes function
   arguments from exception traces.
 - Use HTTPS in production.
+
+### Security Bingo evidence
+
+The selected completed set is row 3, column B, and diagonal A1–E5. The table
+lists each distinct cell in that set; it does not claim that the other cells in
+the 5×5 matrix are implemented.
+
+| Cell | Evidence |
+| --- | --- |
+| A1 | `src/repositories/UserRepository.php` uses prepared statements and bound values in `findByEmail()` and `create()`; place queries are parameterized in `src/repositories/PlaceRepository.php`. |
+| A3 | `AuthController::auditFailedLogin()` logs the email and remote IP, not the password. |
+| B1 | `AuthController::login()` uses one generic credential error; `register()` redirects successful and duplicate-email submissions to the same `/login?registered=1` response. |
+| B2 | `AppController::isCsrfTokenValid()` uses `hash_equals()`; login and registration forms submit `csrf_token`. |
+| B3 | `AuthController::login()` calls `session_regenerate_id(true)` after successful password verification. |
+| B4 | `AuthController::register()` enforces a 12-character minimum and requires a letter, number, and special character. |
+| B5 | The registration password is not included in the variables passed to `render()` and is not written to logs. |
+| C3 | `public/index.php` sets the session cookie's `httponly` option to `true`. |
+| D3 | `public/index.php` sets the session cookie's `secure` option when the request is HTTPS, including HTTPS terminated by the trusted reverse proxy. |
+| D4 | Dynamic values are escaped with `htmlspecialchars()` in templates including `place.html.php`, `places.html.php`, `register.html.php`, and `shared/form-error.html.php`. |
+| E3 | `public/index.php` sets the session cookie's `samesite` option to `Lax`. |
+| E5 | `AuthController::auditFailedLogin()` records failed logins with the email and remote IP, without recording the password. |
 
 ## Author
 

@@ -11,6 +11,7 @@ use App\Database;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\MailService;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -35,7 +36,10 @@ session_start();
 $database = new Database();
 $defaultControllerFactory = static fn (): DefaultController => new DefaultController();
 $authControllerFactory = static function () use ($database): AuthController {
-    return new AuthController(new UserRepository($database->connect()));
+    return new AuthController(
+        new UserRepository($database->connect()),
+        new MailService(),
+    );
 };
 $placeControllerFactory = static function () use ($database): PlaceController {
     return new PlaceController(new PlaceRepository($database->connect()));

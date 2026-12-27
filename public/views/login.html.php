@@ -8,7 +8,7 @@
 
         <?php if ($registrationNotice): ?>
             <p class="form-notice" role="status">
-                Jeśli rejestracja dla tego adresu była możliwa, możesz spróbować zalogować się poniżej.
+                Jeśli konto zostało utworzone, możesz zalogować się poniżej. Brak wiadomości powitalnej nie wpływa na dostęp do konta.
             </p>
         <?php endif; ?>
 
