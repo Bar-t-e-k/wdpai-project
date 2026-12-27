@@ -6,6 +6,12 @@
             <p>Zaloguj się, aby odkrywać ciche miejsca i dodawać własne pomiary.</p>
         </header>
 
+        <?php if ($registrationNotice): ?>
+            <p class="form-notice" role="status">
+                Jeśli rejestracja dla tego adresu była możliwa, możesz spróbować zalogować się poniżej.
+            </p>
+        <?php endif; ?>
+
         <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
         <form class="auth-form" action="/login" method="POST">

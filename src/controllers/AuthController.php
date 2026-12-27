@@ -20,6 +20,7 @@ final class AuthController extends AppController
         }
 
         $error = null;
+        $registrationNotice = ($_GET['registered'] ?? null) === '1';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$this->isCsrfTokenValid()) {
@@ -55,6 +56,7 @@ final class AuthController extends AppController
         $this->render('login', [
             'pageTitle' => 'Logowanie — Radar Ciszy',
             'error' => $error,
+            'registrationNotice' => $registrationNotice,
         ]);
     }
 
@@ -115,8 +117,6 @@ final class AuthController extends AppController
                     $error = 'Hasło musi zawierać literę, cyfrę i znak specjalny.';
                 } elseif ($password !== $passwordConfirmation) {
                     $error = 'Hasła muszą być identyczne.';
-                } elseif ($this->users->findByEmail($email) !== null) {
-                    $error = 'Konto z tym adresem e-mail już istnieje.';
                 } else {
                     try {
                         $this->users->create(
@@ -125,13 +125,13 @@ final class AuthController extends AppController
                             password_hash($password, PASSWORD_DEFAULT),
                             $fullName !== '' ? $fullName : null,
                         );
-                        $this->redirect('/login');
+                        $this->redirect('/login?registered=1');
                     } catch (PDOException $exception) {
                         if ($exception->getCode() !== '23505') {
                             throw $exception;
                         }
 
-                        $error = 'Konto z tym adresem e-mail już istnieje.';
+                        $this->redirect('/login?registered=1');
                     }
                 }
             }
