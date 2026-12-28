@@ -1,4 +1,157 @@
-@media (max-width: 75rem) {
+/* Narrow layouts are the default; wider layouts progressively add columns. */
+.places-heading,
+.places-results__header {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.place-result__head,
+.place-result__footer,
+.places-compare__heading,
+.community-feed__header,
+.community-post header,
+.community-post footer,
+.moderation-section-heading,
+.moderation-item header,
+.moderation-sidebar section header {
+  flex-wrap: wrap;
+}
+
+.places-search {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.places-search__submit {
+  grid-column: auto;
+}
+
+.places-layout {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.places-compare {
+  flex-basis: auto;
+  width: 100%;
+}
+
+.place-detail-heading,
+.place-detail-actions {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.place-detail-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.place-detail-summary {
+  position: static;
+}
+
+.community-heading {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.community-search {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.community-search label {
+  min-height: auto;
+}
+
+.community-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.community-categories nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.community-knowledge {
+  grid-column: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.community-knowledge h2,
+.community-stat {
+  grid-column: 1 / -1;
+}
+
+.moderation-heading {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.moderation-metrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moderation-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moderation-sidebar {
+  position: static;
+}
+
+.moderation-item footer {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.moderation-item footer div {
+  width: 100%;
+  margin-left: 0;
+  flex-wrap: wrap;
+}
+
+.dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.map-view {
+  min-height: 28rem;
+}
+
+.map-canvas {
+  height: min(22.9rem, 55vh);
+  min-height: 16rem;
+}
+
+.system-pulse {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.system-pulse__status,
+.system-pulse__metrics {
+  flex-wrap: wrap;
+}
+
+.system-pulse__metrics span {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .places-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moderation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .places-heading,
+  .places-results__header {
+    align-items: center;
+    flex-direction: row;
+  }
+
   .places-search {
     grid-template-columns: 1.5fr 0.7fr 0.9fr;
   }
@@ -8,11 +161,32 @@
   }
 
   .places-layout {
-    align-items: stretch;
+    align-items: flex-start;
+    flex-direction: row;
   }
 
   .places-compare {
     flex-basis: 16rem;
+    width: auto;
+  }
+
+  .place-detail-heading,
+  .place-detail-actions {
+    align-items: flex-end;
+    flex-direction: row;
+  }
+
+  .place-detail-layout {
+    grid-template-columns: minmax(0, 2.1fr) minmax(16rem, 0.65fr);
+  }
+
+  .community-heading {
+    align-items: flex-end;
+    flex-direction: row;
+  }
+
+  .community-search {
+    grid-template-columns: auto minmax(12rem, 1fr) auto;
   }
 
   .community-layout {
@@ -37,109 +211,93 @@
     grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 0.55fr);
   }
 
+  .moderation-item footer {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .moderation-item footer div {
+    width: auto;
+    margin-left: auto;
+  }
+
   .dashboard-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
   }
-
-  .system-pulse__metrics span {
-    display: none;
-  }
 }
 
-@media (max-width: 60rem) {
+@media (min-width: 75rem) {
   .places-search {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .places-search__submit {
-    grid-column: auto;
-  }
-
-  .places-layout {
-    flex-direction: column;
+    grid-template-columns: minmax(18rem, 1.5fr) minmax(12rem, 0.7fr) minmax(14rem, 0.9fr) auto;
   }
 
   .places-compare {
-    flex-basis: auto;
-    width: 100%;
-  }
-
-  .place-detail-heading,
-  .place-detail-actions {
-    align-items: stretch;
-  }
-
-  .place-detail-heading {
-    flex-direction: column;
+    flex-basis: 20rem;
   }
 
   .place-detail-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 2.1fr) minmax(16rem, 0.65fr);
   }
 
   .place-detail-summary {
-    position: static;
-  }
-
-  .community-heading {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .community-search {
-    grid-template-columns: 1fr;
-  }
-
-  .community-search label {
-    min-height: auto;
+    position: sticky;
   }
 
   .community-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .community-categories nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 14rem minmax(0, 1fr) 18rem;
   }
 
   .community-knowledge {
     grid-column: auto;
-    grid-template-columns: 1fr;
   }
 
-  .moderation-heading {
-    align-items: stretch;
-    flex-direction: column;
+  .community-knowledge h2,
+  .community-stat {
+    grid-column: auto;
   }
 
   .moderation-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .moderation-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 0.65fr);
   }
 
   .moderation-sidebar {
-    position: static;
-  }
-
-  .moderation-item footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .moderation-item footer div {
-    width: 100%;
-    margin-left: 0;
+    position: sticky;
   }
 
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 0.75fr);
   }
 
-  .system-pulse {
-    align-items: flex-start;
+  .map-view {
+    min-height: 43rem;
+  }
+
+  .map-canvas {
+    height: calc(43rem - 5.1rem);
+    min-height: 0;
+  }
+
+  .system-pulse__metrics span {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .surface-card,
+  .form-control,
+  .form-submit span,
+  .theme-toggle {
+    transition: none;
+  }
+
+  .form-submit:hover span,
+  .theme-toggle:hover {
+    transform: none;
   }
 }
 

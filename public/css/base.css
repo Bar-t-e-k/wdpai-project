@@ -3,6 +3,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   --color-brand: #087f5b;
   --color-brand-hover: #066b4b;
   --color-on-brand: #ffffff;
@@ -36,8 +38,11 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
+
   --color-brand: #10e3a0;         /* Neonowa mięta / zielony akcent */
   --color-brand-hover: #0cd192;
+  --color-on-brand: #0b1120;
   --color-text: #f8fafc;          /* Jasny tekst */
   --color-muted: #8a99ad;         /* Szary/niebieskawy tekst pomocniczy */
   --color-surface: #131d31;       /* Tło kart i paneli */
@@ -94,11 +99,29 @@ a:hover {
   opacity: 0.85;
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 1000;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-200%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 button:focus-visible, 
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--color-brand);
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -257,9 +280,9 @@ header.site-header .header-inner {
 
 .app-footer__inner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.35rem;
   padding-block: var(--space-2);
 }
 
@@ -267,24 +290,40 @@ header.site-header .header-inner {
   margin: 0;
 }
 
-@media (max-width: 64rem) {
+header.site-header .header-inner {
+  flex-wrap: wrap;
+}
+
+.main-nav {
+  order: 3;
+  flex-basis: 100%;
+}
+
+.main-nav__list {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+@media (min-width: 64rem) {
   header.site-header .header-inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .main-nav {
-    order: 3;
-    flex-basis: 100%;
+    order: initial;
+    flex-basis: auto;
   }
 
   .main-nav__list {
-    justify-content: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
   }
 
   .app-footer__inner {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.35rem;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-3);
   }
 }
 

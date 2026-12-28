@@ -159,7 +159,11 @@
   border-color: var(--color-brand);
   background-color: var(--color-surface);
   box-shadow: 0 0 0 3px var(--color-brand-subtle);
-  outline: none;
+}
+
+.form-control:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .form-submit {
