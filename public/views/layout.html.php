@@ -27,9 +27,17 @@
 </script>
 
     <link rel="stylesheet" href="/css/style.css">
+    <?php foreach ($stylesheets ?? [] as $stylesheet): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($stylesheet, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
     <script src="/js/theme.js" defer></script>
+    <script src="/js/navigation.js" defer></script>
+    <?php foreach ($scripts ?? [] as $script): ?>
+        <script src="<?= htmlspecialchars($script, ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <?php endforeach; ?>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Przejdź do treści</a>
     <div class="app-shell">
     <button
         class="theme-toggle"
@@ -42,7 +50,7 @@
     </button>
     <?php include __DIR__ . '/shared/header.html.php'; ?>
 
-    <main class="app-main">
+    <main class="app-main" id="main-content" tabindex="-1">
         <?= $content ?>
     </main>
 

@@ -36,10 +36,10 @@
             </div>
         </aside>
 
-        <main class="community-feed">
+        <section class="community-feed" aria-labelledby="community-feed-heading">
             <header class="community-feed__header">
                 <div>
-                    <h2>Najnowsze dyskusje</h2>
+                    <h2 id="community-feed-heading">Najnowsze dyskusje</h2>
                     <p>Aktualne rozmowy społeczności Radar Ciszy</p>
                 </div>
                 <span>Sortuj: Najnowsze</span>
@@ -86,7 +86,7 @@
                     <span>42 obserwujących</span>
                 </footer>
             </article>
-        </main>
+        </section>
 
         <aside class="community-knowledge" aria-label="Baza wiedzy">
             <h2>Baza wiedzy</h2>

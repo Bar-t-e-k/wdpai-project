@@ -18,7 +18,7 @@
     </header>
 
     <div class="place-detail-layout">
-        <main class="place-detail-main">
+        <section class="place-detail-main" aria-label="Szczegóły miejsca">
             <section class="place-detail-card" aria-labelledby="sensory-heading">
                 <div class="place-detail-card__heading">
                     <div>
@@ -57,7 +57,7 @@
                     <span class="place-detail-verified">Weryfikacja: <?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
-                <div class="noise-chart" aria-label="Wykres natężenia hałasu">
+                <div class="noise-chart" aria-label="Wykres natężenia hałasu" tabindex="0">
                     <?php foreach ($noiseHistory as $index => $value): ?>
                         <div class="noise-chart__column">
                             <?php
@@ -95,7 +95,7 @@
                     <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
                 </article>
             </section>
-        </main>
+        </section>
 
         <aside class="place-detail-summary">
             <h2>Podsumowanie</h2>

@@ -6,7 +6,18 @@
         </a>
 
         <nav class="main-nav" aria-label="Główna nawigacja">
-            <ul class="main-nav__list">
+            <button
+                class="main-nav__toggle"
+                type="button"
+                aria-controls="main-nav-list"
+                aria-expanded="false"
+                aria-label="Otwórz menu"
+                hidden
+            >
+                <span class="main-nav__toggle-icon" aria-hidden="true">☰</span>
+                <span>Menu</span>
+            </button>
+            <ul class="main-nav__list" id="main-nav-list">
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'home' ? 'active' : '' ?>" href="/">Eksploruj</a></li>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'places' ? 'active' : '' ?>" href="/places">Korytarze Ciszy</a></li>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'community' ? 'active' : '' ?>" href="/community">Społeczność</a></li>
