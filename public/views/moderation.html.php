@@ -35,10 +35,10 @@
     </section>
 
     <div class="moderation-layout">
-        <main class="moderation-queue">
+        <section class="moderation-queue" aria-labelledby="moderation-queue-heading">
             <header class="moderation-section-heading">
                 <div>
-                    <h2>Kolejka weryfikacyjna</h2>
+                    <h2 id="moderation-queue-heading">Kolejka weryfikacyjna</h2>
                     <p>Zgłoszenia wymagające działania moderatora</p>
                 </div>
                 <span>14 aktywnych</span>
@@ -94,7 +94,7 @@
                     </div>
                 </footer>
             </article>
-        </main>
+        </section>
 
         <aside class="moderation-sidebar">
             <section>
