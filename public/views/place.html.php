@@ -57,7 +57,7 @@
                     <span class="place-detail-verified">Weryfikacja: <?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
-                <div class="noise-chart" aria-label="Wykres natężenia hałasu">
+                <div class="noise-chart" aria-label="Wykres natężenia hałasu" tabindex="0">
                     <?php foreach ($noiseHistory as $index => $value): ?>
                         <div class="noise-chart__column">
                             <?php

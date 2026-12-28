@@ -286,6 +286,145 @@
   }
 }
 
+@media (max-width: 20rem) {
+  .header-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .header-actions__primary,
+  .header-actions__link {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .places-search {
+    padding: 0.5rem;
+  }
+
+  .places-search label,
+  .places-search__range,
+  .place-detail-layout,
+  .place-detail-main,
+  .place-detail-card,
+  .community-feed,
+  .community-post,
+  .community-knowledge,
+  .auth-card {
+    min-width: 0;
+  }
+
+  .places-search__range {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem;
+  }
+
+  .places-search__range input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .places-search__range output {
+    min-width: 0;
+  }
+
+  .result-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .filter-link {
+    max-width: 100%;
+  }
+
+  .place-card,
+  .place-card__metrics,
+  .place-card__footer {
+    min-width: 0;
+  }
+
+  .place-card__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .place-card__metrics div,
+  .place-card__footer a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .place-card__footer {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .place-detail-card__heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .place-detail-card__heading > div,
+  .community-feed__header > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .place-detail-card__heading h2,
+  .place-detail-verified,
+  .place-detail-metrics dd {
+    overflow-wrap: anywhere;
+  }
+
+  .place-detail-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .place-review,
+  .place-review header {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .place-review time,
+  .place-detail-summary dl dt,
+  .place-detail-summary dl dd {
+    overflow-wrap: anywhere;
+  }
+
+  .place-detail-summary dl div {
+    flex-wrap: wrap;
+  }
+
+  .noise-chart {
+    overflow-x: auto;
+  }
+
+  .noise-chart:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .noise-chart__column {
+    flex: 0 0 1.5rem;
+  }
+
+  .community-categories nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .community-categories nav a,
+  .community-post h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-card {
+    padding: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-primary,
   .surface-card,
