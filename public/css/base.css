@@ -182,22 +182,49 @@ header.site-header .header-inner {
 
 .main-nav__list {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  flex-direction: column;
   list-style: none;
   padding: 0;
   margin: 0;
-  gap: clamp(0.75rem, 2vw, var(--space-3));
+  gap: 0.25rem;
   font-size: 0.9rem;
 }
 
-.main-nav__link {
+.main-nav__list[hidden],
+.main-nav__toggle[hidden] {
+  display: none;
+}
+
+.main-nav__toggle {
   display: inline-flex;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-nav__toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.main-nav__link {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
   align-items: center;
   color: var(--color-muted);
   font-weight: 600;
   border-bottom: 2px solid transparent;
+  padding-inline: 0.5rem;
 }
 
 .main-nav__link.active,
@@ -316,8 +343,19 @@ header.site-header .header-inner {
   }
 
   .main-nav__list {
+    align-items: center;
+    flex-direction: row;
     justify-content: center;
     flex-wrap: nowrap;
+    gap: clamp(0.75rem, 2vw, var(--space-3));
+  }
+
+  .main-nav__toggle {
+    display: none;
+  }
+
+  .main-nav__link {
+    width: auto;
   }
 
   .app-footer__inner {
@@ -325,6 +363,28 @@ header.site-header .header-inner {
     flex-direction: row;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+}
+
+@media (max-width: 63.999rem) {
+  .main-nav {
+    position: relative;
+    z-index: 1;
+  }
+
+  .main-nav__list:not([hidden]) {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(100% + 0.5rem);
+    inset-inline: 0;
+    max-height: min(70vh, 30rem);
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(20px);
+    padding: 0.5rem;
   }
 }
 
