@@ -11,6 +11,7 @@
 .community-feed__header,
 .community-post header,
 .community-post footer,
+.community-comment header,
 .moderation-section-heading,
 .moderation-item header,
 .moderation-sidebar section header {
@@ -252,7 +253,7 @@
   }
 
   .community-layout {
-    grid-template-columns: 14rem minmax(0, 1fr) 18rem;
+    grid-template-columns: 14rem minmax(0, 1fr);
   }
 
   .community-knowledge {

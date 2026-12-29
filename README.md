@@ -13,7 +13,7 @@ structure.
 | Accounts | Register, sign in, and submit places; passwords are stored as hashes. |
 | Login protection | Limit sign-in attempts to five per remote IP in a rolling 15-minute window. |
 | Languages | Switch the interface between Polish and English; the selection is stored in the session. |
-| Community and moderation | Browse the public community page and access moderation with an authorized role. |
+| Community and moderation | Read public forum posts and comments; signed-in users can post, comment, or report comments. New posts and comment reports are reviewed by moderators. |
 | Request protection | Protect form submissions with session-based CSRF tokens. |
 
 ## Technology
@@ -97,6 +97,9 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
   coordinates for map locations.
 - `06-place-submissions.sql` adds place descriptions and the pending/approved/
   rejected workflow, preserving existing places as approved.
+- `07-create-community.sql` creates localized forum categories, posts,
+  comments, and comment reports. It requires the `users` table from migration
+  02; new posts are pending moderation by default.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -136,6 +139,17 @@ docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d 
 New places remain private until a moderator or admin approves them. Rejections
 are retained with the reviewer and decision time; they are not publicly listed.
 
+To add the forum and its moderation queues to an existing database volume,
+ensure migration 02 has created `users`, then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/07-create-community.sql'
+```
+
+The migration seeds the four forum categories but no example posts. Forum posts
+remain private until approved. Comments on published posts are visible
+immediately; signed-in users can report them for moderator review.
+
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.
 
@@ -156,10 +170,12 @@ If SMTP is unavailable, the account remains created and the failure is logged
 server-side; the browser receives the same generic registration response used
 for an already-registered address.
 
-Places and the community page are public. Adding a place requires a signed-in
-account. The moderation page requires the `moderator` or `admin` role. There
-are no built-in administrator credentials; assign elevated roles through the
-`users.role` column in the database.
+Places, published community posts, and their comments are public. Adding a
+place, creating a forum post, commenting, or reporting a comment requires a
+signed-in account. Forum posts are not public until approved. Moderation
+requires the `moderator` or `admin` role. There are no built-in administrator
+credentials; assign elevated roles through the `users.role` column in the
+database.
 
 When HTTPS terminates at a reverse proxy, configure it to overwrite
 `X-Forwarded-Proto` with the original request scheme (`https` for HTTPS).
@@ -178,7 +194,14 @@ remains disabled.
 | `/places/{id}` | Public | View place details |
 | `/places/add` | Signed-in users | Submit a place |
 | `/community` | Public | Community page |
+| `/community/new` | Signed-in users | Open the new-post form |
+| `/community/posts` (POST) | Signed-in users | Submit a forum post for review |
+| `/community/posts/{id}` | Public | Read a published post and comments |
+| `/community/posts/{id}/comments` (POST) | Signed-in users | Add a comment |
+| `/community/posts/{id}/comments/{commentId}/report` (POST) | Signed-in users | Report a comment |
 | `/moderation` | Moderators and admins | Moderation page |
+| `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
+| `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
 | `/register` | Signed-out users | Create an account |
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
@@ -233,13 +256,19 @@ Fetch-based workflows.
 ## Data model
 
 The diagram reflects the tables created by the SQL initialization files.
-`login_attempts` is keyed by remote IP and has no user foreign key; reviews
-store an author string rather than a user relation.
+`login_attempts` is keyed by remote IP and has no user foreign key; place
+reviews store an author string rather than a user relation.
 
 ```mermaid
 erDiagram
   places ||--o{ place_measurements : records
   places ||--o{ place_reviews : has
+  community_categories ||--o{ community_posts : groups
+  users ||--o{ community_posts : authors
+  community_posts ||--o{ community_comments : has
+  users ||--o{ community_comments : authors
+  community_comments ||--o{ community_comment_reports : receives
+  users ||--o{ community_comment_reports : reports
 
   places {
     BIGINT id PK
@@ -282,6 +311,39 @@ erDiagram
     INET remote_address
     TIMESTAMPTZ attempted_at
   }
+  community_categories {
+    BIGINT id PK
+    VARCHAR slug
+    VARCHAR label_pl
+    VARCHAR label_en
+    BOOLEAN is_active
+  }
+  community_posts {
+    BIGINT id PK
+    BIGINT category_id FK
+    BIGINT author_id FK
+    VARCHAR title
+    TEXT body
+    VARCHAR status
+    BIGINT reviewed_by FK
+    TIMESTAMPTZ reviewed_at
+  }
+  community_comments {
+    BIGINT id PK
+    BIGINT post_id FK
+    BIGINT author_id FK
+    TEXT body
+    BOOLEAN is_hidden
+    BIGINT hidden_by FK
+  }
+  community_comment_reports {
+    BIGINT id PK
+    BIGINT comment_id FK
+    BIGINT reporter_id FK
+    VARCHAR reason
+    VARCHAR status
+    BIGINT reviewed_by FK
+  }
 ```
 
 ## Development and verification
@@ -301,9 +363,12 @@ test, register an account, confirm that registration returns to the login
 page, try an incorrect password, sign in with the correct password, and sign
 out. Also check that missing or invalid CSRF tokens are rejected, signed-out
 users cannot add places or open moderation, regular users cannot open
-moderation, the community page remains public, and switching `lang` preserves
-the current route and filters. Check mobile navigation, the theme toggle, and
-the five-attempt login limit in a disposable local environment before release.
+moderation, the community remains readable while signed out, signed-out
+submissions are blocked, new posts remain hidden until approval, comments
+appear immediately, reports can be dismissed or hide comments, and switching
+`lang` preserves the current route and filters. Check mobile navigation, the
+theme toggle, and the five-attempt login limit in a disposable local
+environment before release.
 
 ## Development workflow
 

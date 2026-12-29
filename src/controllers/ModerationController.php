@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Place;
+use App\Repository\CommunityRepository;
 use App\Repository\PlaceRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
@@ -13,6 +14,7 @@ final class ModerationController extends AppController
 {
     public function __construct(
         private readonly PlaceRepository $places,
+        private readonly CommunityRepository $community,
         Translator $translator,
     ) {
         parent::__construct($translator);
@@ -22,13 +24,7 @@ final class ModerationController extends AppController
     {
         $this->requireModerator();
 
-        $decision = $_GET['place_decision'] ?? null;
-        $noticeKey = match ($decision) {
-            'approved' => 'moderation.place_approved_notice',
-            'rejected' => 'moderation.place_rejected_notice',
-            'already' => 'moderation.place_already_decided',
-            default => null,
-        };
+        $noticeKey = $this->decisionNoticeKey();
         $pendingPlaces = array_map(
             fn (Place $place): array => [
                 'id' => $place->getId(),
@@ -48,11 +44,31 @@ final class ModerationController extends AppController
             ],
             $this->places->pendingSubmissions(),
         );
+        $pendingPosts = array_map(
+            fn (array $post): array => [
+                ...$post,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($post['createdAt']),
+                ),
+            ],
+            $this->community->pendingPosts($this->translator->locale()),
+        );
+        $pendingReports = array_map(
+            fn (array $report): array => [
+                ...$report,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($report['createdAt']),
+                ),
+            ],
+            $this->community->pendingCommentReports(),
+        );
 
         $this->render('moderation', [
             'pageTitle' => $this->translate('moderation.page_title'),
             'activePage' => 'moderation',
             'pendingPlaces' => $pendingPlaces,
+            'pendingPosts' => $pendingPosts,
+            'pendingReports' => $pendingReports,
             'decisionNotice' => $noticeKey === null
                 ? null
                 : $this->translate($noticeKey),
@@ -61,30 +77,109 @@ final class ModerationController extends AppController
 
     public function approvePlace(int $id): void
     {
-        $this->decidePlace($id, true);
+        $this->ensureModeratorPost();
+        $updated = $this->places->approveSubmission(
+            $id,
+            $this->getAuthenticatedUserId(),
+        );
+        $this->redirect('/moderation?place_decision=' . ($updated ? 'approved' : 'already'));
     }
 
     public function rejectPlace(int $id): void
     {
-        $this->decidePlace($id, false);
+        $this->ensureModeratorPost();
+        $updated = $this->places->rejectSubmission(
+            $id,
+            $this->getAuthenticatedUserId(),
+        );
+        $this->redirect('/moderation?place_decision=' . ($updated ? 'rejected' : 'already'));
     }
 
-    private function decidePlace(int $id, bool $approve): void
+    public function approvePost(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->decidePost(
+            $id,
+            $this->getAuthenticatedUserId(),
+            true,
+        );
+        $this->redirect('/moderation?post_decision=' . ($updated ? 'approved' : 'already'));
+    }
+
+    public function rejectPost(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->decidePost(
+            $id,
+            $this->getAuthenticatedUserId(),
+            false,
+        );
+        $this->redirect('/moderation?post_decision=' . ($updated ? 'rejected' : 'already'));
+    }
+
+    public function hideReportedComment(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->decideCommentReport(
+            $id,
+            $this->getAuthenticatedUserId(),
+            true,
+        );
+        $this->redirect('/moderation?report_decision=' . ($updated ? 'hidden' : 'already'));
+    }
+
+    public function markCommentReportSafe(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->decideCommentReport(
+            $id,
+            $this->getAuthenticatedUserId(),
+            false,
+        );
+        $this->redirect('/moderation?report_decision=' . ($updated ? 'safe' : 'already'));
+    }
+
+    private function ensureModeratorPost(): void
     {
         $this->requireModerator();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->isCsrfTokenValid()) {
             $this->forbidden($this->translate('auth.csrf_error'), 'moderation');
         }
+    }
 
-        $reviewerId = $this->getAuthenticatedUserId();
-        $updated = $approve
-            ? $this->places->approveSubmission($id, $reviewerId)
-            : $this->places->rejectSubmission($id, $reviewerId);
-        $decision = !$updated
-            ? 'already'
-            : ($approve ? 'approved' : 'rejected');
+    private function decisionNoticeKey(): ?string
+    {
+        $placeDecision = $_GET['place_decision'] ?? null;
+        if (is_string($placeDecision)) {
+            return match ($placeDecision) {
+                'approved' => 'moderation.place_approved_notice',
+                'rejected' => 'moderation.place_rejected_notice',
+                'already' => 'moderation.place_already_decided',
+                default => null,
+            };
+        }
 
-        $this->redirect('/moderation?place_decision=' . $decision);
+        $postDecision = $_GET['post_decision'] ?? null;
+        if (is_string($postDecision)) {
+            return match ($postDecision) {
+                'approved' => 'moderation.post_approved_notice',
+                'rejected' => 'moderation.post_rejected_notice',
+                'already' => 'moderation.post_already_decided',
+                default => null,
+            };
+        }
+
+        $reportDecision = $_GET['report_decision'] ?? null;
+        if (is_string($reportDecision)) {
+            return match ($reportDecision) {
+                'hidden' => 'moderation.comment_hidden_notice',
+                'safe' => 'moderation.report_dismissed_notice',
+                'already' => 'moderation.report_already_decided',
+                default => null,
+            };
+        }
+
+        return null;
     }
 }

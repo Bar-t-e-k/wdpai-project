@@ -10,6 +10,7 @@ use App\Controller\CommunityController;
 use App\Controller\ModerationController;
 use App\Database;
 use App\Repository\LoginAttemptRepository;
+use App\Repository\CommunityRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
@@ -70,9 +71,17 @@ $authControllerFactory = static function () use ($database, $translator): AuthCo
 $placeControllerFactory = static function () use ($database, $translator): PlaceController {
     return new PlaceController(new PlaceRepository($database->connect()), $translator);
 };
-$communityControllerFactory = static fn (): CommunityController => new CommunityController($translator);
+$communityControllerFactory = static function () use ($database, $translator): CommunityController {
+    return new CommunityController(new CommunityRepository($database->connect()), $translator);
+};
 $moderationControllerFactory = static function () use ($database, $translator): ModerationController {
-    return new ModerationController(new PlaceRepository($database->connect()), $translator);
+    $connection = $database->connect();
+
+    return new ModerationController(
+        new PlaceRepository($connection),
+        new CommunityRepository($connection),
+        $translator,
+    );
 };
 
 $routing = new Routing();
@@ -81,6 +90,15 @@ $routing->get('/', $homeControllerFactory, 'index');
 $routing->get('/about', $defaultControllerFactory, 'about');
 $routing->get('/places', $placeControllerFactory, 'list');
 $routing->get('/community', $communityControllerFactory, 'index');
+$routing->get('/community/new', $communityControllerFactory, 'newPost');
+$routing->post('/community/posts', $communityControllerFactory, 'createPost');
+$routing->get('/community/posts/{id}', $communityControllerFactory, 'show');
+$routing->post('/community/posts/{postId}/comments', $communityControllerFactory, 'addComment');
+$routing->post(
+    '/community/posts/{postId}/comments/{commentId}/report',
+    $communityControllerFactory,
+    'reportComment',
+);
 $routing->get('/moderation', $moderationControllerFactory, 'index');
 
 $routing->get('/login', $authControllerFactory, 'login');
@@ -93,6 +111,18 @@ $routing->post('/places/add', $placeControllerFactory, 'add');
 $routing->get('/places/{id}', $placeControllerFactory, 'show');
 $routing->post('/moderation/places/{id}/approve', $moderationControllerFactory, 'approvePlace');
 $routing->post('/moderation/places/{id}/reject', $moderationControllerFactory, 'rejectPlace');
+$routing->post('/moderation/posts/{id}/approve', $moderationControllerFactory, 'approvePost');
+$routing->post('/moderation/posts/{id}/reject', $moderationControllerFactory, 'rejectPost');
+$routing->post(
+    '/moderation/comment-reports/{id}/hide',
+    $moderationControllerFactory,
+    'hideReportedComment',
+);
+$routing->post(
+    '/moderation/comment-reports/{id}/safe',
+    $moderationControllerFactory,
+    'markCommentReportSafe',
+);
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
