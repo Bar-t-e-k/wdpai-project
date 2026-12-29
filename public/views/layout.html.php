@@ -42,11 +42,9 @@
     <button
         class="theme-toggle"
         type="button"
-        aria-label="<?= htmlspecialchars($t('theme.enable_dark'), ENT_QUOTES, 'UTF-8') ?>"
+        aria-label="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
         aria-pressed="false"
         title="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
-        data-label-dark="<?= htmlspecialchars($t('theme.enable_dark'), ENT_QUOTES, 'UTF-8') ?>"
-        data-label-light="<?= htmlspecialchars($t('theme.enable_light'), ENT_QUOTES, 'UTF-8') ?>"
     > 
         <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
     </button>
