@@ -57,7 +57,25 @@
                     <span class="place-detail-verified"><?= htmlspecialchars($t('place.verification', ['date' => $lastUpdated]), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
-                <div class="noise-chart" aria-label="<?= htmlspecialchars($t('place.chart_aria'), ENT_QUOTES, 'UTF-8') ?>" tabindex="0">
+                <p id="noise-chart-description" class="visually-hidden">
+                    <?= htmlspecialchars($t('place.chart_description'), ENT_QUOTES, 'UTF-8') ?>
+                </p>
+                <ol id="noise-chart-values" class="visually-hidden">
+                    <?php foreach ($noiseHistory as $index => $value): ?>
+                        <li>
+                            <?= htmlspecialchars($t('place.chart_measurement', [
+                                'time' => sprintf('%02d:00', 8 + $index),
+                                'value' => (string)(int)$value,
+                            ]), ENT_QUOTES, 'UTF-8') ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+                <div
+                    class="noise-chart"
+                    role="img"
+                    aria-label="<?= htmlspecialchars($t('place.chart_aria'), ENT_QUOTES, 'UTF-8') ?>"
+                    aria-describedby="noise-chart-description noise-chart-values"
+                >
                     <?php foreach ($noiseHistory as $index => $value): ?>
                         <div class="noise-chart__column">
                             <?php

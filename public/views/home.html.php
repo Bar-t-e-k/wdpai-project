@@ -1,5 +1,5 @@
 <div class="dashboard">
-    <div class="system-pulse" aria-label="<?= htmlspecialchars($t('home.system_aria'), ENT_QUOTES, 'UTF-8') ?>">
+    <div class="system-pulse" role="group" aria-label="<?= htmlspecialchars($t('home.system_aria'), ENT_QUOTES, 'UTF-8') ?>">
         <div class="system-pulse__status">
             <span class="pulse-dot" aria-hidden="true"></span>
             <strong>Radar Ciszy</strong>

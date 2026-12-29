@@ -5,7 +5,7 @@
             <p><?= htmlspecialchars($t('add_place.noise_limit'), ENT_QUOTES, 'UTF-8') ?> <strong><?= (int)$maxAllowedNoise ?> dB</strong></p>
             
             <p><button type="button" id="start-mic"><?= htmlspecialchars($t('add_place.start_measurement'), ENT_QUOTES, 'UTF-8') ?></button></p>
-            <p><meter id="noise-meter" min="0" max="100" low="35" high="55" optimum="25" value="0">0 dB</meter></p>
+            <p><meter id="noise-meter" aria-label="<?= htmlspecialchars($t('add_place.meter_label'), ENT_QUOTES, 'UTF-8') ?>" min="0" max="100" low="35" high="55" optimum="25" value="0">0 dB</meter></p>
             <output id="noise-value"><?= htmlspecialchars($t('add_place.start_prompt'), ENT_QUOTES, 'UTF-8') ?></output>
         </section>
 

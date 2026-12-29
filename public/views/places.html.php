@@ -59,8 +59,8 @@
                 ?>
                 <p><?= htmlspecialchars($t($matchesKey, ['count' => $placeCount]), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
-            <div class="places-view-toggle" aria-label="<?= htmlspecialchars($t('places.view_mode'), ENT_QUOTES, 'UTF-8') ?>">
-                <span class="active" aria-current="page"><?= htmlspecialchars($t('places.list'), ENT_QUOTES, 'UTF-8') ?></span>
+            <div class="places-view-toggle" role="group" aria-label="<?= htmlspecialchars($t('places.view_mode'), ENT_QUOTES, 'UTF-8') ?>">
+                <span class="active" aria-current="true"><?= htmlspecialchars($t('places.list'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </header>
 
