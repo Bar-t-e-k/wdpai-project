@@ -8,9 +8,11 @@ use App\Controller\PlaceController;
 use App\Controller\CommunityController;
 use App\Controller\ModerationController;
 use App\Database;
+use App\Repository\LoginAttemptRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\LoginRateLimiter;
 use App\Service\MailService;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -36,9 +38,12 @@ session_start();
 $database = new Database();
 $defaultControllerFactory = static fn (): DefaultController => new DefaultController();
 $authControllerFactory = static function () use ($database): AuthController {
+    $connection = $database->connect();
+
     return new AuthController(
-        new UserRepository($database->connect()),
+        new UserRepository($connection),
         new MailService(),
+        new LoginRateLimiter(new LoginAttemptRepository($connection)),
     );
 };
 $placeControllerFactory = static function () use ($database): PlaceController {

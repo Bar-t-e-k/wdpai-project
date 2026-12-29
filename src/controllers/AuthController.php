@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\UserRepository;
+use App\Service\LoginRateLimiter;
 use App\Service\MailService;
 use PDOException;
 use RuntimeException;
@@ -14,6 +15,7 @@ final class AuthController extends AppController
     public function __construct(
         private readonly UserRepository $users,
         private readonly MailService $mailer,
+        private readonly LoginRateLimiter $loginRateLimiter,
     ) {
     }
 
@@ -34,25 +36,36 @@ final class AuthController extends AppController
             } else {
                 $email = strtolower(trim((string) ($_POST['email'] ?? '')));
                 $password = (string) ($_POST['password'] ?? '');
-                $user = null;
+                $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
-                if ($email !== '' && $password !== '') {
-                    $user = $this->users->findByEmail($email);
-                }
-
-                if ($user !== null && password_verify($password, $user->getPasswordHash())) {
-                    session_regenerate_id(true);
-                    $_SESSION['authenticated'] = true;
-                    $_SESSION['role'] = $user->getRole();
-                    unset($_SESSION['registered_users']);
-                    $_SESSION['user_id'] = $user->getId();
-                    $_SESSION['email'] = $email;
-                    $_SESSION['username'] = $user->getUsername();
-                    $_SESSION['full_name'] = $user->getFullName();
-                    $this->redirect('/places');
-                } else {
+                if (!$this->loginRateLimiter->allowAttempt($remoteAddress)) {
                     $this->auditFailedLogin($email);
                     $error = 'Nieprawidłowy adres e-mail lub hasło.';
+                } else {
+                    $user = null;
+
+                    if ($email !== '' && $password !== '') {
+                        $user = $this->users->findByEmail($email);
+                    }
+
+                    if (
+                        $user !== null
+                        && password_verify($password, $user->getPasswordHash())
+                    ) {
+                        $this->loginRateLimiter->clearAttempts($remoteAddress);
+                        session_regenerate_id(true);
+                        $_SESSION['authenticated'] = true;
+                        $_SESSION['role'] = $user->getRole();
+                        unset($_SESSION['registered_users']);
+                        $_SESSION['user_id'] = $user->getId();
+                        $_SESSION['email'] = $email;
+                        $_SESSION['username'] = $user->getUsername();
+                        $_SESSION['full_name'] = $user->getFullName();
+                        $this->redirect('/places');
+                    } else {
+                        $this->auditFailedLogin($email);
+                        $error = 'Nieprawidłowy adres e-mail lub hasło.';
+                    }
                 }
             }
         }
