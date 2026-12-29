@@ -9,7 +9,7 @@ final class DefaultController extends AppController
         public function index(): void
         {
             $this->render('home', [
-                'pageTitle' => 'Radar Ciszy — dashboard akustyczny',
+                'pageTitle' => $this->translate('home.page_title'),
                 'activePage' => 'home',
             ]);
         }
@@ -17,7 +17,7 @@ final class DefaultController extends AppController
         public function about(): void
         {
             $this->render('about', [
-                'pageTitle' => 'O projekcie — Radar Ciszy',
+                'pageTitle' => $this->translate('about.page_title'),
                 'activePage' => 'about',
             ]);
         }
@@ -27,7 +27,7 @@ final class DefaultController extends AppController
 
     {
         $this->render('not-found', [
-            'pageTitle' => 'Nie znaleziono strony',
+            'pageTitle' => $this->translate('status.not_found_title'),
         ]);
     }
 }

@@ -1,6 +1,6 @@
 <div class="place-detail-page">
-    <nav class="place-breadcrumb" aria-label="Okruszki">
-        <a href="/places">Katalog miejsc</a>
+    <nav class="place-breadcrumb" aria-label="<?= htmlspecialchars($t('place.breadcrumb_aria'), ENT_QUOTES, 'UTF-8') ?>">
+        <a href="/places"><?= htmlspecialchars($t('place.catalog'), ENT_QUOTES, 'UTF-8') ?></a>
         <span aria-hidden="true">→</span>
         <span><?= htmlspecialchars($placeName, ENT_QUOTES, 'UTF-8') ?></span>
     </nav>
@@ -12,37 +12,37 @@
             <p><?= htmlspecialchars($placeLocation, ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="place-detail-actions">
-            <a class="btn-secondary" href="/places">← Powrót</a>
-            <button class="btn-primary" type="button">Nawiguj cichą trasą</button>
+            <a class="btn-secondary" href="/places"><?= htmlspecialchars($t('place.back'), ENT_QUOTES, 'UTF-8') ?></a>
+            <button class="btn-primary" type="button"><?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?></button>
         </div>
     </header>
 
     <div class="place-detail-layout">
-        <section class="place-detail-main" aria-label="Szczegóły miejsca">
+        <section class="place-detail-main" aria-label="<?= htmlspecialchars($t('place.details_aria'), ENT_QUOTES, 'UTF-8') ?>">
             <section class="place-detail-card" aria-labelledby="sensory-heading">
                 <div class="place-detail-card__heading">
                     <div>
-                        <span class="place-detail-eyebrow">Indeks sensoryczny</span>
-                        <h2 id="sensory-heading">Warunki miejsca</h2>
+                        <span class="place-detail-eyebrow"><?= htmlspecialchars($t('place.sensory_index'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <h2 id="sensory-heading"><?= htmlspecialchars($t('place.conditions'), ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
                     <span class="sensory-score"><?= htmlspecialchars($sensoryScore, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <dl class="place-detail-metrics">
                     <div>
-                        <dt>Natężenie dźwięku</dt>
+                        <dt><?= htmlspecialchars($t('place.noise'), ENT_QUOTES, 'UTF-8') ?></dt>
                         <dd><strong><?= (int)$noiseLevel ?></strong> dB</dd>
                     </div>
                     <div>
-                        <dt>Oświetlenie</dt>
+                        <dt><?= htmlspecialchars($t('place.lighting'), ENT_QUOTES, 'UTF-8') ?></dt>
                         <dd><?= htmlspecialchars($placeLight, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
-                        <dt>Zagęszczenie</dt>
+                        <dt><?= htmlspecialchars($t('places.crowd'), ENT_QUOTES, 'UTF-8') ?></dt>
                         <dd><?= htmlspecialchars($placeCrowd, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
-                        <dt>Zapachy</dt>
+                        <dt><?= htmlspecialchars($t('place.scents'), ENT_QUOTES, 'UTF-8') ?></dt>
                         <dd><?= htmlspecialchars($placeScent, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                 </dl>
@@ -51,13 +51,13 @@
             <section class="place-detail-card" aria-labelledby="noise-chart-heading">
                 <div class="place-detail-card__heading">
                     <div>
-                        <span class="place-detail-eyebrow">Ostatnie pomiary</span>
-                        <h2 id="noise-chart-heading">Rozkład hałasu w ciągu dnia</h2>
+                        <span class="place-detail-eyebrow"><?= htmlspecialchars($t('place.recent_measurements'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <h2 id="noise-chart-heading"><?= htmlspecialchars($t('place.noise_distribution'), ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
-                    <span class="place-detail-verified">Weryfikacja: <?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="place-detail-verified"><?= htmlspecialchars($t('place.verification', ['date' => $lastUpdated]), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
-                <div class="noise-chart" aria-label="Wykres natężenia hałasu" tabindex="0">
+                <div class="noise-chart" aria-label="<?= htmlspecialchars($t('place.chart_aria'), ENT_QUOTES, 'UTF-8') ?>" tabindex="0">
                     <?php foreach ($noiseHistory as $index => $value): ?>
                         <div class="noise-chart__column">
                             <?php
@@ -74,15 +74,15 @@
                     <?php endforeach; ?>
                 </div>
                 <p class="place-detail-note">
-                    Najspokojniejsze godziny: <strong><?= htmlspecialchars($quietHours, ENT_QUOTES, 'UTF-8') ?></strong>
+                    <?= htmlspecialchars($t('place.quiet_hours'), ENT_QUOTES, 'UTF-8') ?> <strong><?= htmlspecialchars($quietHours, ENT_QUOTES, 'UTF-8') ?></strong>
                 </p>
             </section>
 
             <section class="place-detail-card" aria-labelledby="reviews-heading">
                 <div class="place-detail-card__heading">
                     <div>
-                        <span class="place-detail-eyebrow">Społeczność</span>
-                        <h2 id="reviews-heading">Opinie i zgłoszenia</h2>
+                        <span class="place-detail-eyebrow"><?= htmlspecialchars($t('place.community'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <h2 id="reviews-heading"><?= htmlspecialchars($t('place.reviews'), ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
                 </div>
                 <article class="place-review">
@@ -98,17 +98,17 @@
         </section>
 
         <aside class="place-detail-summary">
-            <h2>Podsumowanie</h2>
+            <h2><?= htmlspecialchars($t('place.summary'), ENT_QUOTES, 'UTF-8') ?></h2>
             <div class="place-detail-summary__noise">
-                <span>Aktualny poziom</span>
+                <span><?= htmlspecialchars($t('place.current_level'), ENT_QUOTES, 'UTF-8') ?></span>
                 <strong><?= (int)$noiseLevel ?> dB</strong>
             </div>
             <dl>
-                <div><dt>Kategoria</dt><dd><?= htmlspecialchars($placeCategory, ENT_QUOTES, 'UTF-8') ?></dd></div>
-                <div><dt>Indeks</dt><dd><?= htmlspecialchars($sensoryScore, ENT_QUOTES, 'UTF-8') ?></dd></div>
-                <div><dt>Weryfikacja</dt><dd><?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></dd></div>
+                <div><dt><?= htmlspecialchars($t('place.category'), ENT_QUOTES, 'UTF-8') ?></dt><dd><?= htmlspecialchars($placeCategory, ENT_QUOTES, 'UTF-8') ?></dd></div>
+                <div><dt><?= htmlspecialchars($t('place.index'), ENT_QUOTES, 'UTF-8') ?></dt><dd><?= htmlspecialchars($sensoryScore, ENT_QUOTES, 'UTF-8') ?></dd></div>
+                <div><dt><?= htmlspecialchars($t('place.verification', ['date' => $lastUpdated]), ENT_QUOTES, 'UTF-8') ?></dt><dd><?= htmlspecialchars($lastUpdated, ENT_QUOTES, 'UTF-8') ?></dd></div>
             </dl>
-            <a class="btn-primary place-detail-summary__action" href="/places">Porównaj inne miejsca</a>
+            <a class="btn-primary place-detail-summary__action" href="/places"><?= htmlspecialchars($t('place.compare_other'), ENT_QUOTES, 'UTF-8') ?></a>
         </aside>
     </div>
 </div>

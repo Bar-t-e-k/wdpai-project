@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Repository\UserRepository;
 use App\Service\LoginRateLimiter;
 use App\Service\MailService;
+use App\Service\Translator;
 use PDOException;
 use RuntimeException;
 
@@ -16,7 +17,9 @@ final class AuthController extends AppController
         private readonly UserRepository $users,
         private readonly MailService $mailer,
         private readonly LoginRateLimiter $loginRateLimiter,
+        Translator $translator,
     ) {
+        parent::__construct($translator);
     }
 
     public function login(): void
@@ -32,7 +35,7 @@ final class AuthController extends AppController
             if (!$this->isCsrfTokenValid()) {
                 http_response_code(403);
                 $this->auditFailedLogin('');
-                $error = 'Formularz wygasł lub jest nieprawidłowy. Odśwież stronę i spróbuj ponownie.';
+                $error = $this->translate('auth.csrf_error');
             } else {
                 $email = strtolower(trim((string) ($_POST['email'] ?? '')));
                 $password = (string) ($_POST['password'] ?? '');
@@ -40,7 +43,7 @@ final class AuthController extends AppController
 
                 if (!$this->loginRateLimiter->allowAttempt($remoteAddress)) {
                     $this->auditFailedLogin($email);
-                    $error = 'Nieprawidłowy adres e-mail lub hasło.';
+                    $error = $this->translate('auth.invalid_credentials');
                 } else {
                     $user = null;
 
@@ -64,14 +67,14 @@ final class AuthController extends AppController
                         $this->redirect('/places');
                     } else {
                         $this->auditFailedLogin($email);
-                        $error = 'Nieprawidłowy adres e-mail lub hasło.';
+                        $error = $this->translate('auth.invalid_credentials');
                     }
                 }
             }
         }
 
         $this->render('login', [
-            'pageTitle' => 'Logowanie — Radar Ciszy',
+            'pageTitle' => $this->translate('auth.login_title'),
             'error' => $error,
             'registrationNotice' => $registrationNotice,
         ]);
@@ -107,7 +110,7 @@ final class AuthController extends AppController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$this->isCsrfTokenValid()) {
                 http_response_code(403);
-                $error = 'Formularz wygasł lub jest nieprawidłowy. Odśwież stronę i spróbuj ponownie.';
+                $error = $this->translate('auth.csrf_error');
             } else {
                 $username = trim((string) ($_POST['username'] ?? ''));
                 $email = strtolower(trim((string) ($_POST['email'] ?? '')));
@@ -119,21 +122,21 @@ final class AuthController extends AppController
                 $passwordLength = mb_strlen($password, 'UTF-8');
 
                 if ($username === '' || $usernameLength === false || $usernameLength > 50) {
-                    $error = 'Nazwa użytkownika jest wymagana i może mieć maksymalnie 50 znaków.';
+                    $error = $this->translate('auth.username_error');
                 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
-                    $error = 'Podaj poprawny adres e-mail.';
+                    $error = $this->translate('auth.email_error');
                 } elseif ($fullNameLength === false || $fullNameLength > 150) {
-                    $error = 'Imię i nazwisko może mieć maksymalnie 150 znaków.';
+                    $error = $this->translate('auth.full_name_error');
                 } elseif ($passwordLength === false || $passwordLength < 12) {
-                    $error = 'Hasło musi mieć co najmniej 12 znaków.';
+                    $error = $this->translate('auth.password_length_error');
                 } elseif (
                     preg_match('/\p{L}/u', $password) !== 1
                     || preg_match('/\p{N}/u', $password) !== 1
                     || preg_match('/[^\p{L}\p{N}\s]/u', $password) !== 1
                 ) {
-                    $error = 'Hasło musi zawierać literę, cyfrę i znak specjalny.';
+                    $error = $this->translate('auth.password_complexity_error');
                 } elseif ($password !== $passwordConfirmation) {
-                    $error = 'Hasła muszą być identyczne.';
+                    $error = $this->translate('auth.password_confirmation_error');
                 } else {
                     try {
                         $this->users->create(
@@ -167,7 +170,7 @@ final class AuthController extends AppController
         }
 
         $this->render('register', [
-            'pageTitle' => 'Rejestracja - Radar Ciszy',
+            'pageTitle' => $this->translate('auth.register_title'),
             'error' => $error,
             'username' => $username,
             'email' => $email,
@@ -179,12 +182,13 @@ final class AuthController extends AppController
     {
         if (!$this->isCsrfTokenValid()) {
             $this->forbidden(
-                'Żądanie wylogowania jest nieprawidłowe. Odśwież stronę i spróbuj ponownie.',
+                $this->translate('auth.csrf_error'),
             );
         }
 
         header('Cache-Control: no-store, no-cache, must-revalidate');
 
+        $locale = $_SESSION['locale'] ?? null;
         $_SESSION = [];
         $cookieParams = session_get_cookie_params();
         setcookie(session_name(), '', [
@@ -196,6 +200,15 @@ final class AuthController extends AppController
             'samesite' => $cookieParams['samesite'] ?? 'Lax',
         ]);
         session_destroy();
-        $this->redirect('/login');
+
+        $loginLocation = '/login';
+        if (
+            is_string($locale)
+            && in_array($locale, Translator::supportedLocales(), true)
+        ) {
+            $loginLocation .= '?lang=' . rawurlencode($locale);
+        }
+
+        $this->redirect($loginLocation);
     }
 }

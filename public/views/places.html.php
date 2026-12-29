@@ -1,53 +1,66 @@
 <div class="places-page">
     <header class="places-heading">
         <div>
-            <span class="places-eyebrow">Wyszukiwarka i porównywarka</span>
+            <span class="places-eyebrow"><?= htmlspecialchars($t('places.eyebrow'), ENT_QUOTES, 'UTF-8') ?></span>
             <h1><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
         </div>
-        <a class="btn-primary" href="/places/add">+ Zarejestruj pomiar</a>
+        <a class="btn-primary" href="/places/add"><?= htmlspecialchars($t('places.register_measurement'), ENT_QUOTES, 'UTF-8') ?></a>
     </header>
 
     <form class="places-search" action="/places" method="GET">
         <label class="places-search__query" for="search">
-            <span>Szukaj miejsca</span>
+            <span><?= htmlspecialchars($t('places.search'), ENT_QUOTES, 'UTF-8') ?></span>
             <input
                 type="search"
                 id="search"
                 name="search"
                 value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
-                placeholder="Nazwa, dzielnica lub kategoria"
+                placeholder="<?= htmlspecialchars($t('places.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
             >
         </label>
 
         <label for="category">
-            <span>Kategoria</span>
+            <span><?= htmlspecialchars($t('places.category'), ENT_QUOTES, 'UTF-8') ?></span>
             <select id="category" name="category">
-                <option value="" <?= $category === '' ? 'selected' : '' ?>>Wszystkie</option>
-                <option value="park" <?= $category === 'park' ? 'selected' : '' ?>>Parki i natura</option>
-                <option value="cafe" <?= $category === 'cafe' ? 'selected' : '' ?>>Ciche kawiarnie</option>
-                <option value="library" <?= $category === 'library' ? 'selected' : '' ?>>Biblioteki i uczelnie</option>
+                <option value="" <?= $category === '' ? 'selected' : '' ?>><?= htmlspecialchars($t('places.all_categories'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="park" <?= $category === 'park' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.park'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="cafe" <?= $category === 'cafe' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.cafe'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="library" <?= $category === 'library' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.library'), ENT_QUOTES, 'UTF-8') ?></option>
             </select>
         </label>
 
         <label for="max-noise">
-            <span>Maksymalny hałas</span>
+            <span><?= htmlspecialchars($t('places.max_noise'), ENT_QUOTES, 'UTF-8') ?></span>
             <div class="places-search__range">
                 <input type="range" id="max-noise" name="max_noise" min="20" max="60" value="<?= (int)$maxNoise ?>">
                 <output for="max-noise"><?= (int)$maxNoise ?> dB</output>
             </div>
         </label>
 
-        <button class="btn-primary places-search__submit" type="submit">Zastosuj filtry</button>
+        <button class="btn-primary places-search__submit" type="submit"><?= htmlspecialchars($t('places.apply_filters'), ENT_QUOTES, 'UTF-8') ?></button>
     </form>
 
-    <section class="places-results" aria-label="Odnalezione strefy wyciszenia">
+    <section class="places-results" aria-label="<?= htmlspecialchars($t('places.results_aria'), ENT_QUOTES, 'UTF-8') ?>">
         <header class="places-results__header">
             <div>
-                <h2>Odnalezione strefy</h2>
-                <p><?= count($placesList) ?> miejsc dopasowanych do kryteriów</p>
+                <h2><?= htmlspecialchars($t('places.results_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
+                <?php
+                $placeCount = count($placesList);
+                $matchesKey = $placeCount === 1
+                    ? 'places.matches_one'
+                    : (
+                        $locale === 'pl'
+                        && $placeCount % 10 >= 2
+                        && $placeCount % 10 <= 4
+                        && !in_array($placeCount % 100, [12, 13, 14], true)
+                            ? 'places.matches_few'
+                            : 'places.matches_many'
+                    );
+                ?>
+                <p><?= htmlspecialchars($t($matchesKey, ['count' => $placeCount]), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
-            <div class="places-view-toggle" aria-label="Tryb widoku">
-                <span class="active" aria-current="page">Lista</span>
+            <div class="places-view-toggle" aria-label="<?= htmlspecialchars($t('places.view_mode'), ENT_QUOTES, 'UTF-8') ?>">
+                <span class="active" aria-current="page"><?= htmlspecialchars($t('places.list'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </header>
 
@@ -67,11 +80,11 @@
 
                             <dl class="place-result__metrics">
                                 <div>
-                                    <dt>Światło</dt>
+                                    <dt><?= htmlspecialchars($t('places.light'), ENT_QUOTES, 'UTF-8') ?></dt>
                                     <dd><?= htmlspecialchars($place['light'], ENT_QUOTES, 'UTF-8') ?></dd>
                                 </div>
                                 <div>
-                                    <dt>Zagęszczenie</dt>
+                                    <dt><?= htmlspecialchars($t('places.crowd'), ENT_QUOTES, 'UTF-8') ?></dt>
                                     <dd><?= htmlspecialchars($place['crowd'], ENT_QUOTES, 'UTF-8') ?></dd>
                                 </div>
                             </dl>
@@ -80,24 +93,24 @@
                         <footer class="place-result__footer">
                             <label>
                                 <input type="checkbox" name="compare_place[]" value="<?= (int)$place['id'] ?>">
-                                Dodaj do porównania
+                                <?= htmlspecialchars($t('places.add_to_compare'), ENT_QUOTES, 'UTF-8') ?>
                             </label>
-                            <a href="/places/<?= (int)$place['id'] ?>">Zobacz szczegóły →</a>
+                            <a href="/places/<?= (int)$place['id'] ?>"><?= htmlspecialchars($t('places.view_details'), ENT_QUOTES, 'UTF-8') ?></a>
                         </footer>
                     </article>
                 <?php endforeach; ?>
 
                 <?php if ($placesList === []): ?>
-                    <p class="places-empty">Nie znaleziono miejsc spełniających wybrane kryteria.</p>
+                    <p class="places-empty"><?= htmlspecialchars($t('places.empty'), ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
             </div>
 
-            <aside class="places-compare" aria-label="Porównywarka miejsc">
+            <aside class="places-compare" aria-label="<?= htmlspecialchars($t('places.comparison'), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="places-compare__heading">
-                    <h2>Porównanie</h2>
-                    <span>0 miejsc</span>
+                    <h2><?= htmlspecialchars($t('places.comparison'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <span><?= htmlspecialchars($t('places.place_count', ['count' => 0]), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
-                <p>Dodaj co najmniej dwa miejsca, aby porównać ich parametry sensoryczne.</p>
+                <p><?= htmlspecialchars($t('places.compare_help'), ENT_QUOTES, 'UTF-8') ?></p>
             </aside>
         </div>
     </section>

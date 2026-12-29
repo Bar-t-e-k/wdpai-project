@@ -35,7 +35,9 @@ function syncThemeToggle() {
     themeToggle.setAttribute('aria-pressed', String(isDark));
     themeToggle.setAttribute(
         'aria-label',
-        isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'
+        isDark
+            ? themeToggle.dataset.labelLight
+            : themeToggle.dataset.labelDark
     );
 
     if (themeIcon) {

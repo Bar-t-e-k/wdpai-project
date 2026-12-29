@@ -7,11 +7,16 @@ namespace App\Controller;
 use App\Model\Place;
 use App\Model\PlaceReview;
 use App\Repository\PlaceRepository;
+use App\Service\Translator;
+use DateTimeImmutable;
 
 final class PlaceController extends AppController
 {
-    public function __construct(private readonly PlaceRepository $places)
-    {
+    public function __construct(
+        private readonly PlaceRepository $places,
+        Translator $translator,
+    ) {
+        parent::__construct($translator);
     }
 
     public function list(): void
@@ -22,10 +27,12 @@ final class PlaceController extends AppController
         $maxNoise = max(20, min(60, $maxNoise));
         $filteredPlaces = $this->places->filter($search, $category, $maxNoise);
         $placesList = array_map(
-            static fn (Place $place): array => [
+            fn (Place $place): array => [
                 'id' => $place->getId(),
                 'name' => $place->getName(),
-                'category' => $place->getCategory(),
+                'category' => $this->translate(
+                    'category.' . $place->getCategoryKey(),
+                ),
                 'noiseDb' => $place->getNoiseDb(),
                 'light' => $place->getLight(),
                 'crowd' => $place->getCrowd(),
@@ -35,7 +42,7 @@ final class PlaceController extends AppController
         );
 
         $this->render('places', [
-            'pageTitle' => 'Katalog Cichych Stref',
+            'pageTitle' => $this->translate('places.page_title'),
             'placesList' => $placesList,
             'search' => $search,
             'category' => $category,
@@ -51,23 +58,28 @@ final class PlaceController extends AppController
         if ($place === null) {
             http_response_code(404);
             $this->render('not-found', [
-                'pageTitle' => 'Nie znaleziono miejsca',
+                'pageTitle' => $this->translate('place.not_found_title'),
                 'activePage' => 'places',
             ]);
             return;
         }
 
         $review = $place->getReview();
+        $reviewDate = $review?->getDate() ?? '';
 
         $this->render('place', [
             'pageTitle' => $place->getName(),
             'placeId' => $id,
             'placeName' => $place->getName(),
-            'placeCategory' => $place->getCategory(),
+            'placeCategory' => $this->translate(
+                'category.' . $place->getCategoryKey(),
+            ),
             'placeLocation' => $place->getLocation(),
             'noiseLevel' => $place->getNoiseDb(),
             'sensoryScore' => $place->getSensoryScore(),
-            'lastUpdated' => $place->getLastUpdated(),
+            'lastUpdated' => $this->translator->formatRelativeTime(
+                new DateTimeImmutable($place->getLastUpdated()),
+            ),
             'placeLight' => $place->getLight(),
             'placeCrowd' => $place->getCrowd(),
             'placeScent' => $place->getScent(),
@@ -75,7 +87,9 @@ final class PlaceController extends AppController
             'noiseHistory' => $place->getNoiseHistory(),
             'placeReview' => [
                 'author' => $review?->getAuthor() ?? '',
-                'date' => $review?->getDate() ?? '',
+                'date' => $reviewDate === ''
+                    ? ''
+                    : $this->translator->formatDate(new DateTimeImmutable($reviewDate)),
                 'datetime' => $review?->getDatetime() ?? '',
                 'text' => $review?->getText() ?? '',
             ],
@@ -97,7 +111,7 @@ final class PlaceController extends AppController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$this->isCsrfTokenValid()) {
                 http_response_code(403);
-                $error = 'Formularz wygasł lub jest nieprawidłowy. Odśwież stronę i spróbuj ponownie.';
+                $error = $this->translate('auth.csrf_error');
             } else {
                 $submitted = [
                     'name' => trim((string)($_POST['name'] ?? '')),
@@ -114,11 +128,11 @@ final class PlaceController extends AppController
                 ];
 
                 if ($submitted['name'] === '') {
-                    $error = 'Podaj nazwę miejsca.';
+                    $error = $this->translate('add_place.name_error');
                 } elseif (!isset($allowedCategories[$submitted['category']])) {
-                    $error = 'Wybierz poprawną kategorię.';
+                    $error = $this->translate('add_place.category_error');
                 } elseif ($noiseDb < 20 || $noiseDb > 100) {
-                    $error = 'Podaj poziom hałasu z zakresu 20–100 dB.';
+                    $error = $this->translate('add_place.noise_error');
                 } else {
                     $placeId = $this->places->add(new Place(
                         id: null,
@@ -145,7 +159,7 @@ final class PlaceController extends AppController
         }
 
         $this->render('add-place', [
-            'pageTitle' => 'Dodaj Nowy Azyl / Zmierz Hałas',
+            'pageTitle' => $this->translate('add_place.page_title'),
             'maxAllowedNoise' => 55,
             'error' => $error,
             'submitted' => $submitted,
