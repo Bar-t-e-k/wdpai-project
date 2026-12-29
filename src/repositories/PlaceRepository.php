@@ -275,8 +275,8 @@ final class PlaceRepository
             $reviewDate = new DateTimeImmutable((string) $row['created_at']);
             $reviewByPlace[$placeIndex] = new PlaceReview(
                 (string) $row['author'],
-                $this->formatPolishDate($reviewDate),
-                $reviewDate->format('Y-m-d'),
+                $reviewDate->format(DATE_ATOM),
+                $reviewDate->format(DATE_ATOM),
                 (string) $row['review_text'],
             );
         }
@@ -316,51 +316,10 @@ final class PlaceRepository
             crowd: (string) $row['crowd'],
             location: (string) $row['location'],
             sensoryScore: (string) $row['sensory_score'],
-            lastUpdated: $this->formatLastUpdated((string) $row['updated_at']),
+            lastUpdated: (string) $row['updated_at'],
             scent: (string) $row['scent'],
             quietHours: (string) $row['quiet_hours'],
         );
     }
 
-    private function formatLastUpdated(string $timestamp): string
-    {
-        $updatedAt = new DateTimeImmutable($timestamp);
-        $minutes = max(0, intdiv(time() - $updatedAt->getTimestamp(), 60));
-
-        if ($minutes < 1) {
-            return 'przed chwilą';
-        }
-
-        if ($minutes < 60) {
-            return $minutes . ' min temu';
-        }
-
-        $hours = intdiv($minutes, 60);
-        if ($hours < 24) {
-            return $hours . ' godz. temu';
-        }
-
-        return $updatedAt->format('d.m.Y');
-    }
-
-    private function formatPolishDate(DateTimeImmutable $date): string
-    {
-        $months = [
-            1 => 'stycznia',
-            2 => 'lutego',
-            3 => 'marca',
-            4 => 'kwietnia',
-            5 => 'maja',
-            6 => 'czerwca',
-            7 => 'lipca',
-            8 => 'sierpnia',
-            9 => 'września',
-            10 => 'października',
-            11 => 'listopada',
-            12 => 'grudnia',
-        ];
-
-        return $date->format('j') . ' ' . $months[(int) $date->format('n')]
-            . ' ' . $date->format('Y');
-    }
 }

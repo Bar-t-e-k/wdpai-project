@@ -1,47 +1,47 @@
 <div class="page hero">
-        <h1>Zgłoś nową strefę / Przeprowadź pomiar live</h1>
+        <h1><?= htmlspecialchars($t('add_place.heading'), ENT_QUOTES, 'UTF-8') ?></h1>
         <section class="surface-card">
-            <h2>Pomiar hałasu otoczenia (Web Audio API)</h2>
-            <p>Dopuszczalna prosta norma dla cichej strefy: <strong><?= (int)$maxAllowedNoise ?> dB</strong></p>
+            <h2><?= htmlspecialchars($t('add_place.measure_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p><?= htmlspecialchars($t('add_place.noise_limit'), ENT_QUOTES, 'UTF-8') ?> <strong><?= (int)$maxAllowedNoise ?> dB</strong></p>
             
-            <p><button type="button" id="start-mic">Uruchom mikrofon i zmierz dB</button></p>
-            <p><meter id="noise-meter" min="0" max="100" low="35" high="55" optimum="25" value="0">0 dB</meter></p>
-            <output id="noise-value">Kliknij przycisk, aby rozpocząć pomiar...</output>
+            <p><button type="button" id="start-mic"><?= htmlspecialchars($t('add_place.start_measurement'), ENT_QUOTES, 'UTF-8') ?></button></p>
+            <p><meter id="noise-meter" aria-label="<?= htmlspecialchars($t('add_place.meter_label'), ENT_QUOTES, 'UTF-8') ?>" min="0" max="100" low="35" high="55" optimum="25" value="0">0 dB</meter></p>
+            <output id="noise-value"><?= htmlspecialchars($t('add_place.start_prompt'), ENT_QUOTES, 'UTF-8') ?></output>
         </section>
 
         <section class="surface-card">
-            <h2>Formularz dodawania mikrolokalizacji</h2>
+            <h2><?= htmlspecialchars($t('add_place.form_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
             <form action="/places/add" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
                 <p>
-                    <label for="name">Nazwa azylu:</label><br>
-                    <input class="form-control-full" type="text" id="name" name="name" required value="<?= htmlspecialchars($submitted['name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="np. Zakątek w Ogrodzie Botanicznym">
+                    <label for="name"><?= htmlspecialchars($t('add_place.name'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                    <input class="form-control-full" type="text" id="name" name="name" required value="<?= htmlspecialchars($submitted['name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars($t('add_place.name_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
                 </p>
 
                 <p>
-                    <label for="category">Kategoria:</label><br>
+                    <label for="category"><?= htmlspecialchars($t('add_place.category'), ENT_QUOTES, 'UTF-8') ?></label><br>
                     <select class="form-control-full" id="category" name="category" required>
-                        <option value="">Wybierz kategorię</option>
-                        <option value="park" <?= $submitted['category'] === 'park' ? 'selected' : '' ?>>Park / Skwer</option>
-                        <option value="kawiarnia" <?= $submitted['category'] === 'kawiarnia' ? 'selected' : '' ?>>Cicha kawiarnia</option>
-                        <option value="biblioteka" <?= $submitted['category'] === 'biblioteka' ? 'selected' : '' ?>>Biblioteka / Czytelnia</option>
-                        <option value="inne" <?= $submitted['category'] === 'inne' ? 'selected' : '' ?>>Inne miejsce</option>
+                        <option value=""><?= htmlspecialchars($t('add_place.choose_category'), ENT_QUOTES, 'UTF-8') ?></option>
+                        <option value="park" <?= $submitted['category'] === 'park' ? 'selected' : '' ?>><?= htmlspecialchars($t('add_place.park'), ENT_QUOTES, 'UTF-8') ?></option>
+                        <option value="kawiarnia" <?= $submitted['category'] === 'kawiarnia' ? 'selected' : '' ?>><?= htmlspecialchars($t('add_place.cafe'), ENT_QUOTES, 'UTF-8') ?></option>
+                        <option value="biblioteka" <?= $submitted['category'] === 'biblioteka' ? 'selected' : '' ?>><?= htmlspecialchars($t('add_place.library'), ENT_QUOTES, 'UTF-8') ?></option>
+                        <option value="inne" <?= $submitted['category'] === 'inne' ? 'selected' : '' ?>><?= htmlspecialchars($t('add_place.other'), ENT_QUOTES, 'UTF-8') ?></option>
                     </select>
                 </p>
 
                 <p>
-                    <label for="noise-db">Poziom hałasu (dB):</label><br>
+                    <label for="noise-db"><?= htmlspecialchars($t('add_place.noise'), ENT_QUOTES, 'UTF-8') ?></label><br>
                     <input class="form-control-full" type="number" id="noise-db" name="noise_db" min="20" max="100" required value="<?= (int)($_POST['noise_db'] ?? 35) ?>">
                 </p>
 
                 <p>
-                    <label for="description">Opis właściwości sensorycznych:</label><br>
-                    <textarea class="form-control-full" id="description" name="description" rows="4" placeholder="Opisz oświetlenie, poziom hałasu, obecność tłumu..."><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <label for="description"><?= htmlspecialchars($t('add_place.description'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                    <textarea class="form-control-full" id="description" name="description" rows="4" placeholder="<?= htmlspecialchars($t('add_place.description_placeholder'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                 </p>
 
-                <button type="submit">Zapisz zgłoszenie</button>
+                <button type="submit"><?= htmlspecialchars($t('add_place.submit'), ENT_QUOTES, 'UTF-8') ?></button>
             </form>
         </section>
 </div>

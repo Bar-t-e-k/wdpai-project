@@ -1,14 +1,14 @@
 <section class="page auth-page">
     <section class="auth-card surface-card">
         <header class="auth-heading">
-            <span class="auth-eyebrow">Witaj ponownie</span>
-            <h1>Logowanie</h1>
-            <p>Zaloguj się, aby odkrywać ciche miejsca i dodawać własne pomiary.</p>
+            <span class="auth-eyebrow"><?= htmlspecialchars($t('auth.welcome_back'), ENT_QUOTES, 'UTF-8') ?></span>
+            <h1><?= htmlspecialchars($t('auth.login_heading'), ENT_QUOTES, 'UTF-8') ?></h1>
+            <p><?= htmlspecialchars($t('auth.login_intro'), ENT_QUOTES, 'UTF-8') ?></p>
         </header>
 
         <?php if ($registrationNotice): ?>
             <p class="form-notice" role="status">
-                Jeśli konto zostało utworzone, możesz zalogować się poniżej. Brak wiadomości powitalnej nie wpływa na dostęp do konta.
+                <?= htmlspecialchars($t('auth.registration_notice'), ENT_QUOTES, 'UTF-8') ?>
             </p>
         <?php endif; ?>
 
@@ -17,19 +17,19 @@
         <form class="auth-form" action="/login" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <label class="form-field" for="email">
-                <span class="form-label">Adres e-mail</span>
-                <input class="form-control" type="email" id="email" name="email" required autocomplete="email" placeholder="ty@przyklad.pl">
+                <span class="form-label"><?= htmlspecialchars($t('auth.email'), ENT_QUOTES, 'UTF-8') ?></span>
+                <input class="form-control" type="email" id="email" name="email" required autocomplete="email" placeholder="<?= htmlspecialchars($t('auth.email_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
             </label>
             <label class="form-field" for="password">
-                <span class="form-label">Hasło</span>
-                <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password" placeholder="Wpisz swoje hasło">
+                <span class="form-label"><?= htmlspecialchars($t('auth.password'), ENT_QUOTES, 'UTF-8') ?></span>
+                <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password" placeholder="<?= htmlspecialchars($t('auth.password_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
             </label>
-            <button class="form-submit btn-primary" type="submit">Zaloguj się <span aria-hidden="true">→</span></button>
+            <button class="form-submit btn-primary" type="submit"><?= htmlspecialchars($t('auth.login_submit'), ENT_QUOTES, 'UTF-8') ?> <span aria-hidden="true">→</span></button>
         </form>
 
         <p class="auth-footer">
-            Nie masz jeszcze konta?
-            <a href="/register">Zarejestruj się</a>
+            <?= htmlspecialchars($t('auth.no_account'), ENT_QUOTES, 'UTF-8') ?>
+            <a href="/register"><?= htmlspecialchars($t('auth.sign_up'), ENT_QUOTES, 'UTF-8') ?></a>
         </p>
     </section>
 </section>

@@ -5,9 +5,20 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\User;
+use App\Service\Translator;
 
 abstract class AppController
 {
+    public function __construct(protected readonly Translator $translator)
+    {
+    }
+
+    /** @param array<string, scalar> $parameters */
+    protected function translate(string $key, array $parameters = []): string
+    {
+        return $this->translator->translate($key, $parameters);
+    }
+
     protected function isAuthenticated(): bool
     {
         return ($_SESSION['authenticated'] ?? false) === true;
@@ -47,7 +58,7 @@ abstract class AppController
         }
 
         $this->forbidden(
-            'Nie masz uprawnień, aby wyświetlić tę stronę.',
+            $this->translate('status.forbidden'),
             'moderation',
         );
     }
@@ -62,7 +73,7 @@ abstract class AppController
     {
         http_response_code(403);
         $variables = [
-            'pageTitle' => 'Brak dostępu',
+            'pageTitle' => $this->translate('status.forbidden_title'),
             'message' => $message,
         ];
 
@@ -106,6 +117,19 @@ abstract class AppController
         }
 
         $variables['csrfToken'] = $this->csrfToken();
+        $translator = $this->translator;
+        $variables['t'] = static fn (
+            string $key,
+            array $parameters = [],
+        ): string => $translator->translate($key, $parameters);
+        $variables['locale'] = $translator->locale();
+        $requestUri = is_string($_SERVER['REQUEST_URI'] ?? null)
+            ? $_SERVER['REQUEST_URI']
+            : '/';
+        $variables['languageUrls'] = [
+            'pl' => $translator->languageUrl($requestUri, 'pl'),
+            'en' => $translator->languageUrl($requestUri, 'en'),
+        ];
         extract($variables, EXTR_SKIP);
 
         ob_start();

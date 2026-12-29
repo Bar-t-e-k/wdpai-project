@@ -9,7 +9,7 @@ final class CommunityController extends AppController
     public function index(): void
     {
         $this->render('community', [
-            'pageTitle' => 'Forum i baza wiedzy',
+            'pageTitle' => $this->translate('community.page_title'),
             'activePage' => 'community',
         ]);
     }

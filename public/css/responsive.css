@@ -286,7 +286,7 @@
   }
 }
 
-@media (max-width: 20rem) {
+@media (max-width: 40rem) {
   .header-actions {
     flex: 1 1 100%;
     min-width: 0;
@@ -299,7 +299,9 @@
     min-width: 0;
     white-space: normal;
   }
+}
 
+@media (max-width: 20rem) {
   .places-search {
     padding: 0.5rem;
   }

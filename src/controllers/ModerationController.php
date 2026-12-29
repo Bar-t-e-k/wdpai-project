@@ -11,7 +11,7 @@ final class ModerationController extends AppController
         $this->requireModerator();
 
         $this->render('moderation', [
-            'pageTitle' => 'Centrum weryfikacji i moderacji',
+            'pageTitle' => $this->translate('moderation.page_title'),
             'activePage' => 'moderation',
         ]);
     }

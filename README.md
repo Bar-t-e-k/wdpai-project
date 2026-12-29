@@ -1,17 +1,20 @@
 # Radar Ciszy
 
-Radar Ciszy (Quiet Radar) is a web application for finding and sharing quiet
-places. It is built with PHP and PostgreSQL and follows a lightweight
-Model-View-Controller structure.
+Radar Ciszy (Quiet Radar) is a web application for people looking for quieter
+places amid urban noise. It supports finding and sharing those places, and is
+built with PHP and PostgreSQL using a lightweight Model-View-Controller
+structure.
 
 ## Features
 
-- Browse and filter places by category and maximum noise level.
-- View place details, noise measurements, measurement history, and reviews.
-- Register and sign in with accounts stored in PostgreSQL.
-- Submit a new place after signing in.
-- Access the community page and a role-protected moderation page.
-- Protect form submissions with session-based CSRF tokens.
+| Area | Functionality |
+| --- | --- |
+| Places | Browse and filter by category and maximum noise level; view details, measurements, history, and reviews. |
+| Accounts | Register, sign in, and submit places; passwords are stored as hashes. |
+| Login protection | Limit sign-in attempts to five per remote IP in a rolling 15-minute window. |
+| Languages | Switch the interface between Polish and English; the selection is stored in the session. |
+| Community and moderation | Browse the public community page and access moderation with an authorized role. |
+| Request protection | Protect form submissions with session-based CSRF tokens. |
 
 ## Technology
 
@@ -30,6 +33,16 @@ Model-View-Controller structure.
 - Git, if cloning the repository.
 
 PHP and PostgreSQL do not need to be installed on the host.
+
+Configuration is read from `.env`. Start with `.env.example`, replace its
+password placeholders with unique local values, and never commit `.env`.
+
+| Variables | Purpose |
+| --- | --- |
+| `APP_PORT` | Host port for the application. |
+| `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Host port and database connection settings. |
+| `PGADMIN_CONTAINER_NAME`, `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT` | Local pgAdmin container and access settings. |
+| `MAILPIT_PORT`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `MAIL_FROM_NAME` | Local email capture and sender settings. |
 
 ## Getting started
 
@@ -77,6 +90,8 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `03-normalize-user-email.sql` safely migrates existing user tables to the same
   email uniqueness rule. It stops without changing the schema if addresses
   differing only by case already exist.
+- `04-create-login-attempts.sql` creates the table and indexes used by the
+  persistent login-attempt limiter.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -91,6 +106,16 @@ case-insensitive duplicates, resolve those accounts before rerunning it; the
 migration does not delete or merge users. To add the users table to an older
 database that does not have it, apply `02-create-users.sql` first. If the places
 tables are missing, apply `01-create-places.sql` as well.
+
+To add the login-attempt table to an already initialized database volume, run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/04-create-login-attempts.sql'
+```
+
+The limiter allows five attempts per remote IP within 15 minutes and clears
+that IP's attempts after a successful login. Do not remove the table while the
+application is running.
 
 ## Accounts and access
 
@@ -132,6 +157,11 @@ remains disabled.
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
 
+The language switch accepts `?lang=pl` or `?lang=en` and stores a supported
+selection in the session. It preserves the current path and other query
+parameters. Interface labels and application messages are translated; user
+submissions and other stored content are not automatically translated.
+
 ## Project structure
 
 ```text
@@ -150,6 +180,7 @@ remains disabled.
 │   ├── models/             # Place, review, and user models
 │   ├── repositories/       # Database queries and row mapping
 │   ├── services/           # Application and infrastructure services
+│   ├── translations/       # Polish and English message catalogs
 │   ├── Database.php        # PDO connection setup
 │   └── Routing.php         # HTTP router
 ├── .env.example            # Safe local configuration template
@@ -169,7 +200,63 @@ docker compose run --rm --no-deps php composer install --no-dev --prefer-dist --
 
 The front controller starts the session and dispatches requests. Controllers
 coordinate application behavior, repositories handle database queries, models
-represent domain data, and templates render HTML.
+represent domain data, and templates render HTML. The current application
+serves server-rendered HTML routes; it does not expose a REST API or use
+Fetch-based workflows.
+
+## Data model
+
+The diagram reflects the tables created by the SQL initialization files.
+`login_attempts` is keyed by remote IP and has no user foreign key; reviews
+store an author string rather than a user relation.
+
+```mermaid
+erDiagram
+  places ||--o{ place_measurements : records
+  places ||--o{ place_reviews : has
+
+  places {
+    BIGINT id PK
+    VARCHAR name
+    VARCHAR category
+    VARCHAR category_key
+    SMALLINT noise_db
+    VARCHAR light
+    VARCHAR crowd
+    VARCHAR location
+    VARCHAR sensory_score
+    VARCHAR scent
+    VARCHAR quiet_hours
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ updated_at
+  }
+  place_measurements {
+    BIGINT id PK
+    BIGINT place_id FK
+    SMALLINT noise_db
+    TIMESTAMPTZ measured_at
+  }
+  place_reviews {
+    BIGINT id PK
+    BIGINT place_id FK
+    VARCHAR author
+    TEXT review_text
+    TIMESTAMPTZ created_at
+  }
+  users {
+    BIGINT id PK
+    VARCHAR username
+    VARCHAR email
+    VARCHAR password_hash
+    VARCHAR full_name
+    VARCHAR role
+  }
+  login_attempts {
+    BIGINT id PK
+    INET remote_address
+    TIMESTAMPTZ attempted_at
+  }
+```
 
 ## Development and verification
 
@@ -188,7 +275,30 @@ test, register an account, confirm that registration returns to the login
 page, try an incorrect password, sign in with the correct password, and sign
 out. Also check that missing or invalid CSRF tokens are rejected, signed-out
 users cannot add places or open moderation, regular users cannot open
-moderation, and the community page remains public.
+moderation, the community page remains public, and switching `lang` preserves
+the current route and filters. Check mobile navigation, the theme toggle, and
+the five-attempt login limit in a disposable local environment before release.
+
+## Development workflow
+
+- Keep changes focused and use a feature branch for work.
+- Do not commit `.env`, generated dependencies, or credentials.
+- Before merging, review the diff, run the available PHP syntax checks, and
+  complete the manual smoke test above. The repository currently has no
+  automated test runner.
+
+## Accessibility status
+
+Review date: **2026-12-29**.
+
+- **Result:** static source review only; this is not a WCAG conformance result.
+- **Changes:** named groups for status/view-mode content, an accessible name
+  for the noise meter, a text alternative listing chart measurements, stronger
+  accent/control-border tokens, fully opaque placeholders, and a visible
+  link-hover treatment.
+- **Not tested:** browser and screen-reader operation, rendered contrast
+  ratios, and responsive behavior in a running application. The app was not
+  available for testing, so no real screenshots could be captured.
 
 ## Security notes
 
@@ -196,6 +306,9 @@ moderation, and the community page remains public.
   file.
 - Form submissions use CSRF tokens, and session cookies use `HttpOnly`,
   `SameSite=Lax`, and `Secure` when the request uses HTTPS.
+- Login attempts are limited to five per remote IP within a rolling 15-minute
+  window; successful login clears the attempts for that IP. This is an
+  IP-based control, not an account lockout.
 - PHP-FPM does not display errors to users, logs errors, and excludes function
   arguments from exception traces.
 - Use HTTPS in production.
@@ -220,6 +333,14 @@ the 5×5 matrix are implemented.
 | D4 | Dynamic values are escaped with `htmlspecialchars()` in templates including `place.html.php`, `places.html.php`, `register.html.php`, and `shared/form-error.html.php`. |
 | E3 | `public/index.php` sets the session cookie's `samesite` option to `Lax`. |
 | E5 | `AuthController::auditFailedLogin()` records failed logins with the email and remote IP, without recording the password. |
+
+## Known gaps
+
+- PHPUnit is not configured and no automated test suite is present.
+- No CRON job or scheduler is implemented.
+- This repository has no production Compose file or VPS deployment runbook.
+- Real screenshots and runtime smoke-test results still require a running
+  application.
 
 ## Author
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="<?= htmlspecialchars($locale, ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,14 +37,14 @@
     <?php endforeach; ?>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Przejdź do treści</a>
+    <a class="skip-link" href="#main-content"><?= htmlspecialchars($t('layout.skip'), ENT_QUOTES, 'UTF-8') ?></a>
     <div class="app-shell">
     <button
         class="theme-toggle"
         type="button"
-        aria-label="Włącz ciemny motyw"
+        aria-label="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
         aria-pressed="false"
-        title="Zmień motyw"
+        title="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
     > 
         <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
     </button>
@@ -56,8 +56,8 @@
 
     <footer class="app-footer">
         <div class="page app-footer__inner">
-            <p>&copy; 2026 Radar Ciszy — Cyfrowa mapa ukojenia i azyl akustycznych.</p>
-            <p>Karta Dobrego Wyciszenia | Standard Sensoryczny PK</p>
+            <p>&copy; 2026 Radar Ciszy — <?= htmlspecialchars($t('footer.tagline'), ENT_QUOTES, 'UTF-8') ?></p>
+            <p><?= htmlspecialchars($t('footer.standard'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     </footer>
     </div>

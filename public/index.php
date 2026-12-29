@@ -8,10 +8,13 @@ use App\Controller\PlaceController;
 use App\Controller\CommunityController;
 use App\Controller\ModerationController;
 use App\Database;
+use App\Repository\LoginAttemptRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\LoginRateLimiter;
 use App\Service\MailService;
+use App\Service\Translator;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -33,19 +36,38 @@ session_set_cookie_params([
 ]);
 session_start();
 
+$locale = $_SESSION['locale'] ?? 'pl';
+if (!is_string($locale) || !in_array($locale, Translator::supportedLocales(), true)) {
+    $locale = 'pl';
+}
+
+$requestedLocale = $_GET['lang'] ?? null;
+if (
+    is_string($requestedLocale)
+    && in_array($requestedLocale, Translator::supportedLocales(), true)
+) {
+    $locale = $requestedLocale;
+}
+$_SESSION['locale'] = $locale;
+$translator = new Translator($locale);
+
 $database = new Database();
-$defaultControllerFactory = static fn (): DefaultController => new DefaultController();
-$authControllerFactory = static function () use ($database): AuthController {
+$defaultControllerFactory = static fn (): DefaultController => new DefaultController($translator);
+$authControllerFactory = static function () use ($database, $translator): AuthController {
+    $connection = $database->connect();
+
     return new AuthController(
-        new UserRepository($database->connect()),
+        new UserRepository($connection),
         new MailService(),
+        new LoginRateLimiter(new LoginAttemptRepository($connection)),
+        $translator,
     );
 };
-$placeControllerFactory = static function () use ($database): PlaceController {
-    return new PlaceController(new PlaceRepository($database->connect()));
+$placeControllerFactory = static function () use ($database, $translator): PlaceController {
+    return new PlaceController(new PlaceRepository($database->connect()), $translator);
 };
-$communityControllerFactory = static fn (): CommunityController => new CommunityController();
-$moderationControllerFactory = static fn (): ModerationController => new ModerationController();
+$communityControllerFactory = static fn (): CommunityController => new CommunityController($translator);
+$moderationControllerFactory = static fn (): ModerationController => new ModerationController($translator);
 
 $routing = new Routing();
 

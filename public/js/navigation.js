@@ -11,7 +11,9 @@ if (navigationToggle && navigationList) {
         navigationToggle.setAttribute('aria-expanded', String(menuIsOpen));
         navigationToggle.setAttribute(
             'aria-label',
-            menuIsOpen ? 'Zamknij menu' : 'Otwórz menu'
+            menuIsOpen
+                ? navigationToggle.dataset.labelClose
+                : navigationToggle.dataset.labelOpen
         );
         navigationList.hidden = isMobile && !menuIsOpen;
     }
