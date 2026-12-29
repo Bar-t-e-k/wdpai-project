@@ -14,7 +14,7 @@ final class PlaceRepository
 {
     private const PLACE_COLUMNS = '
         id, name, category, category_key, noise_db, light, crowd, location,
-        sensory_score, updated_at, scent, quiet_hours
+        sensory_score, updated_at, scent, quiet_hours, latitude, longitude
     ';
 
     public function __construct(private PDO $database)
@@ -49,6 +49,33 @@ final class PlaceRepository
         }
 
         return $this->hydrateRows([$row])[0];
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return list<Place>
+     */
+    public function findMany(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            $ids,
+            static fn (int $id): bool => $id > 0,
+        )));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $statement = $this->database->prepare(
+            'SELECT ' . self::PLACE_COLUMNS . '
+             FROM places
+             WHERE id IN (' . $placeholders . ')
+             ORDER BY id'
+        );
+        $statement->execute($ids);
+
+        return $this->hydrateRows($statement->fetchAll());
     }
 
     /** @return list<Place> */
@@ -86,10 +113,12 @@ final class PlaceRepository
         try {
             $statement = $this->database->prepare(
                 'INSERT INTO places (
-                    name, category, category_key, noise_db, light, crowd, location
+                    name, category, category_key, noise_db, light, crowd, location,
+                    latitude, longitude
                  )
                  VALUES (
-                    :name, :category, :category_key, :noise_db, :light, :crowd, :location
+                    :name, :category, :category_key, :noise_db, :light, :crowd, :location,
+                    :latitude, :longitude
                  )
                  RETURNING id'
             );
@@ -101,6 +130,8 @@ final class PlaceRepository
                 'light' => $place->getLight(),
                 'crowd' => $place->getCrowd(),
                 'location' => $place->getLocation(),
+                'latitude' => $place->getLatitude(),
+                'longitude' => $place->getLongitude(),
             ]);
 
             $id = (int) $statement->fetchColumn();
@@ -169,6 +200,8 @@ final class PlaceRepository
                      light = :light,
                      crowd = :crowd,
                      location = :location,
+                     latitude = :latitude,
+                     longitude = :longitude,
                      updated_at = CURRENT_TIMESTAMP
                  WHERE id = :id'
             );
@@ -181,6 +214,8 @@ final class PlaceRepository
                 'light' => $place->getLight(),
                 'crowd' => $place->getCrowd(),
                 'location' => $place->getLocation(),
+                'latitude' => $place->getLatitude(),
+                'longitude' => $place->getLongitude(),
             ]);
 
             if ((int) $currentNoise !== $noiseDb) {
@@ -297,6 +332,8 @@ final class PlaceRepository
                 quietHours: $place->getQuietHours(),
                 noiseHistory: $noiseHistoryByPlace[$index] ?? [],
                 review: $reviewByPlace[$index] ?? null,
+                latitude: $place->getLatitude(),
+                longitude: $place->getLongitude(),
             );
         }
 
@@ -319,6 +356,8 @@ final class PlaceRepository
             lastUpdated: (string) $row['updated_at'],
             scent: (string) $row['scent'],
             quietHours: (string) $row['quiet_hours'],
+            latitude: $row['latitude'] === null ? null : (float) $row['latitude'],
+            longitude: $row['longitude'] === null ? null : (float) $row['longitude'],
         );
     }
 

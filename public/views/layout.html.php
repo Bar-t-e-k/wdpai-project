@@ -30,8 +30,24 @@
     <?php foreach ($stylesheets ?? [] as $stylesheet): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($stylesheet, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
+    <?php foreach ($externalStylesheets ?? [] as $stylesheet): ?>
+        <link
+            rel="stylesheet"
+            href="<?= htmlspecialchars($stylesheet['href'], ENT_QUOTES, 'UTF-8') ?>"
+            integrity="<?= htmlspecialchars($stylesheet['integrity'], ENT_QUOTES, 'UTF-8') ?>"
+            crossorigin="anonymous"
+        >
+    <?php endforeach; ?>
     <script src="/js/theme.js" defer></script>
     <script src="/js/navigation.js" defer></script>
+    <?php foreach ($externalScripts ?? [] as $script): ?>
+        <script
+            src="<?= htmlspecialchars($script['src'], ENT_QUOTES, 'UTF-8') ?>"
+            integrity="<?= htmlspecialchars($script['integrity'], ENT_QUOTES, 'UTF-8') ?>"
+            crossorigin="anonymous"
+            defer
+        ></script>
+    <?php endforeach; ?>
     <?php foreach ($scripts ?? [] as $script): ?>
         <script src="<?= htmlspecialchars($script, ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <?php endforeach; ?>

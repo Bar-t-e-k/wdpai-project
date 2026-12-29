@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controller\DefaultController;
+use App\Controller\HomeController;
 use App\Controller\AuthController;
 use App\Controller\PlaceController;
 use App\Controller\CommunityController;
@@ -53,6 +54,9 @@ $translator = new Translator($locale);
 
 $database = new Database();
 $defaultControllerFactory = static fn (): DefaultController => new DefaultController($translator);
+$homeControllerFactory = static function () use ($database, $translator): HomeController {
+    return new HomeController(new PlaceRepository($database->connect()), $translator);
+};
 $authControllerFactory = static function () use ($database, $translator): AuthController {
     $connection = $database->connect();
 
@@ -71,7 +75,7 @@ $moderationControllerFactory = static fn (): ModerationController => new Moderat
 
 $routing = new Routing();
 
-$routing->get('/', $defaultControllerFactory, 'index');
+$routing->get('/', $homeControllerFactory, 'index');
 $routing->get('/about', $defaultControllerFactory, 'about');
 $routing->get('/places', $placeControllerFactory, 'list');
 $routing->get('/community', $communityControllerFactory, 'index');

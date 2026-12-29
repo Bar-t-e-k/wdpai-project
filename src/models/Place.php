@@ -24,6 +24,8 @@ final readonly class Place
         private string $quietHours = 'Do weryfikacji',
         private array $noiseHistory = [],
         private ?PlaceReview $review = null,
+        private ?float $latitude = null,
+        private ?float $longitude = null,
     ) {
     }
 
@@ -96,5 +98,15 @@ final readonly class Place
     public function getReview(): ?PlaceReview
     {
         return $this->review;
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
     }
 }

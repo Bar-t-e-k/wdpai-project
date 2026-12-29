@@ -26,6 +26,25 @@ final class PlaceController extends AppController
         $maxNoise = (int)($_GET['max_noise'] ?? 60);
         $maxNoise = max(20, min(60, $maxNoise));
         $filteredPlaces = $this->places->filter($search, $category, $maxNoise);
+        $comparisonIds = [];
+        $requestedComparisonIds = $_GET['compare'] ?? [];
+        if (is_array($requestedComparisonIds)) {
+            foreach ($requestedComparisonIds as $requestedId) {
+                if (!is_int($requestedId) && !is_string($requestedId)) {
+                    continue;
+                }
+
+                $id = filter_var($requestedId, FILTER_VALIDATE_INT);
+                if (is_int($id) && $id > 0) {
+                    $comparisonIds[] = $id;
+                }
+            }
+        }
+        $comparisonPlaces = $this->places->findMany($comparisonIds);
+        $selectedComparisonIds = array_map(
+            static fn (Place $place): int => $place->getId() ?? 0,
+            $comparisonPlaces,
+        );
         $placesList = array_map(
             fn (Place $place): array => [
                 'id' => $place->getId(),
@@ -44,6 +63,8 @@ final class PlaceController extends AppController
         $this->render('places', [
             'pageTitle' => $this->translate('places.page_title'),
             'placesList' => $placesList,
+            'comparisonPlaces' => $comparisonPlaces,
+            'selectedComparisonIds' => $selectedComparisonIds,
             'search' => $search,
             'category' => $category,
             'maxNoise' => $maxNoise,
@@ -66,6 +87,12 @@ final class PlaceController extends AppController
 
         $review = $place->getReview();
         $reviewDate = $review?->getDate() ?? '';
+        $navigationUrl = null;
+        if ($place->getLatitude() !== null && $place->getLongitude() !== null) {
+            $navigationUrl = 'https://www.google.com/maps/dir/?api=1&destination='
+                . rawurlencode($place->getLatitude() . ',' . $place->getLongitude())
+                . '&travelmode=walking';
+        }
 
         $this->render('place', [
             'pageTitle' => $place->getName(),
@@ -75,6 +102,7 @@ final class PlaceController extends AppController
                 'category.' . $place->getCategoryKey(),
             ),
             'placeLocation' => $place->getLocation(),
+            'navigationUrl' => $navigationUrl,
             'noiseLevel' => $place->getNoiseDb(),
             'sensoryScore' => $place->getSensoryScore(),
             'lastUpdated' => $this->translator->formatRelativeTime(

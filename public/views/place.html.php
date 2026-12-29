@@ -13,7 +13,13 @@
         </div>
         <div class="place-detail-actions">
             <a class="btn-secondary" href="/places"><?= htmlspecialchars($t('place.back'), ENT_QUOTES, 'UTF-8') ?></a>
-            <button class="btn-primary" type="button"><?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?></button>
+            <?php if ($navigationUrl !== null): ?>
+                <a class="btn-primary" href="<?= htmlspecialchars($navigationUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
+                    <?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?>
+                </a>
+            <?php else: ?>
+                <span class="place-detail-note"><?= htmlspecialchars($t('home.no_coordinates'), ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
         </div>
     </header>
 

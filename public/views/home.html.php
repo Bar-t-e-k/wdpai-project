@@ -6,17 +6,31 @@
             <span><?= htmlspecialchars($t('home.monitor_active'), ENT_QUOTES, 'UTF-8') ?></span>
         </div>
         <div class="system-pulse__metrics">
-            <span><strong>14</strong> <?= htmlspecialchars($t('home.active_zones'), ENT_QUOTES, 'UTF-8') ?></span>
-            <span><strong>42.4 dB</strong> <?= htmlspecialchars($t('home.city_average'), ENT_QUOTES, 'UTF-8') ?></span>
-            <button class="system-pulse__action" type="button"><?= htmlspecialchars($t('home.register_measurement'), ENT_QUOTES, 'UTF-8') ?></button>
+            <span><strong><?= (int)$placeCount ?></strong> <?= htmlspecialchars($t('home.active_zones'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><strong><?= htmlspecialchars($averageNoise, ENT_QUOTES, 'UTF-8') ?></strong> <?= htmlspecialchars($t('home.city_average'), ENT_QUOTES, 'UTF-8') ?></span>
+            <a class="system-pulse__action" href="/places/add"><?= htmlspecialchars($t('home.register_new_place'), ENT_QUOTES, 'UTF-8') ?></a>
         </div>
     </div>
 
     <div class="dashboard-grid">
         <section class="map-view" id="map-container" aria-label="<?= htmlspecialchars($t('home.map_aria'), ENT_QUOTES, 'UTF-8') ?>">
-            <div class="map-canvas" data-current-layer="azyl">
-                <span class="map-canvas__title"><?= htmlspecialchars($t('home.map'), ENT_QUOTES, 'UTF-8') ?></span>
-            </div>
+            <h2 class="visually-hidden"><?= htmlspecialchars($t('home.map'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <div
+                class="explore-map"
+                id="explore-map"
+                role="region"
+                aria-label="<?= htmlspecialchars($t('home.map_aria'), ENT_QUOTES, 'UTF-8') ?>"
+                data-empty-message="<?= htmlspecialchars($mapEmptyMessage, ENT_QUOTES, 'UTF-8') ?>"
+                data-unavailable-message="<?= htmlspecialchars($mapUnavailableMessage, ENT_QUOTES, 'UTF-8') ?>"
+                data-navigate-label="<?= htmlspecialchars($mapNavigateLabel, ENT_QUOTES, 'UTF-8') ?>"
+                data-selected-place-id="<?= $selectedPlaceId === null ? '' : (int)$selectedPlaceId ?>"
+            ></div>
+            <script type="application/json" id="map-places"><?=
+                json_encode(
+                    $mapPlaces,
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
+                )
+            ?></script>
         </section>
 
         <aside class="sidebar-panel" aria-label="<?= htmlspecialchars($t('home.results_aria'), ENT_QUOTES, 'UTF-8') ?>">
@@ -28,32 +42,50 @@
                 <a href="/places" class="filter-link"><?= htmlspecialchars($t('home.filter'), ENT_QUOTES, 'UTF-8') ?></a>
             </header>
 
-            <article class="place-card place-card--featured">
-                <div class="place-card__head">
-                    <span class="tag"><?= htmlspecialchars($t('home.featured_tag'), ENT_QUOTES, 'UTF-8') ?></span>
-                    <small><?= htmlspecialchars($t('home.open_until'), ENT_QUOTES, 'UTF-8') ?></small>
-                </div>
-                <h3>Ogród BUW — Dziedziniec Różany</h3>
-                <p class="place-card__meta"><?= htmlspecialchars($t('home.featured_meta'), ENT_QUOTES, 'UTF-8') ?></p>
-                <dl class="place-card__metrics">
-                    <div><dt><?= htmlspecialchars($t('home.fountain_noise'), ENT_QUOTES, 'UTF-8') ?></dt><dd><?= htmlspecialchars($t('home.fountain_yes'), ENT_QUOTES, 'UTF-8') ?></dd></div>
-                    <div><dt><?= htmlspecialchars($t('home.shade_light'), ENT_QUOTES, 'UTF-8') ?></dt><dd><?= htmlspecialchars($t('home.shade_percent'), ENT_QUOTES, 'UTF-8') ?></dd></div>
-                </dl>
-                <footer class="place-card__footer">
-                    <a href="/places/1" class="btn-primary"><?= htmlspecialchars($t('home.navigate_quiet_route'), ENT_QUOTES, 'UTF-8') ?></a>
-                    <a href="/places/1"><?= htmlspecialchars($t('home.details'), ENT_QUOTES, 'UTF-8') ?></a>
-                </footer>
-            </article>
+            <?php foreach ($featuredPlaces as $index => $place): ?>
+                <article class="place-card<?= $index === 0 ? ' place-card--featured' : '' ?>">
+                    <div class="place-card__head">
+                        <span class="tag<?= $index === 0 ? '' : ' tag-cyan' ?>">
+                            <?= htmlspecialchars($index === 0 ? $t('home.quietest_tag') : $place->getCategory(), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <small><?= (int)$place->getNoiseDb() ?> dB</small>
+                    </div>
+                    <h3><?= htmlspecialchars($place->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
+                    <p class="place-card__meta"><?= htmlspecialchars($place->getLocation(), ENT_QUOTES, 'UTF-8') ?></p>
+                    <dl class="place-card__metrics">
+                        <div>
+                            <dt><?= htmlspecialchars($t('places.light'), ENT_QUOTES, 'UTF-8') ?></dt>
+                            <dd><?= htmlspecialchars($place->getLight(), ENT_QUOTES, 'UTF-8') ?></dd>
+                        </div>
+                        <div>
+                            <dt><?= htmlspecialchars($t('places.crowd'), ENT_QUOTES, 'UTF-8') ?></dt>
+                            <dd><?= htmlspecialchars($place->getCrowd(), ENT_QUOTES, 'UTF-8') ?></dd>
+                        </div>
+                    </dl>
+                    <footer class="place-card__footer">
+                        <?php if ($place->getLatitude() !== null && $place->getLongitude() !== null): ?>
+                            <?php
+                            $navigationUrl = 'https://www.google.com/maps/dir/?api=1&destination='
+                                . rawurlencode($place->getLatitude() . ',' . $place->getLongitude())
+                                . '&travelmode=walking';
+                            ?>
+                            <a
+                                href="<?= htmlspecialchars($navigationUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                class="btn-primary"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            ><?= htmlspecialchars($t('home.navigate'), ENT_QUOTES, 'UTF-8') ?></a>
+                        <?php else: ?>
+                            <span class="place-card__unavailable"><?= htmlspecialchars($t('home.no_coordinates'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php endif; ?>
+                        <a href="/places/<?= (int)$place->getId() ?>"><?= htmlspecialchars($t('home.details'), ENT_QUOTES, 'UTF-8') ?></a>
+                    </footer>
+                </article>
+            <?php endforeach; ?>
 
-            <article class="place-card">
-                <div class="place-card__head">
-                    <span class="tag tag-cyan"><?= htmlspecialchars($t('home.second_tag'), ENT_QUOTES, 'UTF-8') ?></span>
-                </div>
-                <h3>Czytelnia Główna Biblioteki Rolniczej</h3>
-                <p class="place-card__meta"><?= htmlspecialchars($t('home.deep_work'), ENT_QUOTES, 'UTF-8') ?></p>
-                <p class="place-card__occupancy"><?= htmlspecialchars($t('home.occupancy'), ENT_QUOTES, 'UTF-8') ?> <strong>35%</strong></p>
-                <a href="/places/2" class="place-card__details"><?= htmlspecialchars($t('home.sensory_index'), ENT_QUOTES, 'UTF-8') ?></a>
-            </article>
+            <?php if ($featuredPlaces === []): ?>
+                <p class="places-empty"><?= htmlspecialchars($t('home.no_places'), ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
 
             <article class="place-card place-card--contribute">
                 <h3><?= htmlspecialchars($t('home.hidden_oasis'), ENT_QUOTES, 'UTF-8') ?></h3>

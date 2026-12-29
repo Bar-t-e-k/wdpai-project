@@ -83,8 +83,8 @@ Docker network.
 On an empty PostgreSQL volume, the database container runs the SQL files in
 `docker/db/` during initialization:
 
-- `01-create-places.sql` creates places, measurements, and reviews, then inserts
-  sample places.
+- `01-create-places.sql` creates places, measurements, and reviews. It does not
+  insert example places.
 - `02-create-users.sql` creates the users table and a case-insensitive unique
   index for email addresses.
 - `03-normalize-user-email.sql` safely migrates existing user tables to the same
@@ -92,6 +92,9 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
   differing only by case already exist.
 - `04-create-login-attempts.sql` creates the table and indexes used by the
   persistent login-attempt limiter.
+- `05-remove-demo-places-add-coordinates.sql` removes only the three known
+  sample rows from an existing places table and adds validated optional
+  coordinates for map locations.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -112,6 +115,16 @@ To add the login-attempt table to an already initialized database volume, run:
 ```bash
 docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/04-create-login-attempts.sql'
 ```
+
+To remove the old sample places and add map coordinates to an existing database
+volume, run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/05-remove-demo-places-add-coordinates.sql'
+```
+
+The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
+opens Google Maps; its provider may process the destination and current location.
 
 The limiter allows five attempts per remote IP within 15 minutes and clears
 that IP's attempts after a successful login. Do not remove the table while the
