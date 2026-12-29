@@ -46,7 +46,13 @@
                 <article class="place-card<?= $index === 0 ? ' place-card--featured' : '' ?>">
                     <div class="place-card__head">
                         <span class="tag<?= $index === 0 ? '' : ' tag-cyan' ?>">
-                            <?= htmlspecialchars($index === 0 ? $t('home.quietest_tag') : $place->getCategory(), ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars(
+                                $index === 0
+                                    ? $t('home.quietest_tag')
+                                    : $featuredCategories[$place->getId() ?? 0],
+                                ENT_QUOTES,
+                                'UTF-8',
+                            ) ?>
                         </span>
                         <small><?= (int)$place->getNoiseDb() ?> dB</small>
                     </div>

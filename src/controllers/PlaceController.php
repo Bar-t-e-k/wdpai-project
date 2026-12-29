@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Place;
-use App\Model\PlaceReview;
 use App\Repository\PlaceRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
@@ -102,6 +101,7 @@ final class PlaceController extends AppController
                 'category.' . $place->getCategoryKey(),
             ),
             'placeLocation' => $place->getLocation(),
+            'placeDescription' => $place->getDescription(),
             'navigationUrl' => $navigationUrl,
             'noiseLevel' => $place->getNoiseDb(),
             'sensoryScore' => $place->getSensoryScore(),
@@ -130,10 +130,17 @@ final class PlaceController extends AppController
         $this->requireAuthentication();
 
         $error = null;
+        $notice = ($_GET['submitted'] ?? null) === '1'
+            ? $this->translate('add_place.submitted_notice')
+            : null;
         $submitted = [
             'name' => '',
             'category' => '',
             'description' => '',
+            'location' => '',
+            'latitude' => '',
+            'longitude' => '',
+            'noiseDb' => '35',
         ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -142,11 +149,14 @@ final class PlaceController extends AppController
                 $error = $this->translate('auth.csrf_error');
             } else {
                 $submitted = [
-                    'name' => trim((string)($_POST['name'] ?? '')),
-                    'category' => (string)($_POST['category'] ?? ''),
-                    'description' => trim((string)($_POST['description'] ?? '')),
+                    'name' => $this->postString('name'),
+                    'category' => $this->postString('category'),
+                    'description' => $this->postString('description'),
+                    'location' => $this->postString('location'),
+                    'latitude' => $this->postString('latitude'),
+                    'longitude' => $this->postString('longitude'),
+                    'noiseDb' => $this->postString('noise_db'),
                 ];
-                $noiseDb = (int)($_POST['noise_db'] ?? 0);
 
                 $allowedCategories = [
                     'park' => ['label' => 'Park / Skwer', 'key' => 'park'],
@@ -154,15 +164,43 @@ final class PlaceController extends AppController
                     'biblioteka' => ['label' => 'Biblioteka / Czytelnia', 'key' => 'library'],
                     'inne' => ['label' => 'Inne miejsce', 'key' => 'other'],
                 ];
+                $noiseDb = filter_var($submitted['noiseDb'], FILTER_VALIDATE_INT);
+                $latitude = filter_var($submitted['latitude'], FILTER_VALIDATE_FLOAT);
+                $longitude = filter_var($submitted['longitude'], FILTER_VALIDATE_FLOAT);
 
-                if ($submitted['name'] === '') {
+                if (
+                    $submitted['name'] === ''
+                    || mb_strlen($submitted['name'], 'UTF-8') > 150
+                ) {
                     $error = $this->translate('add_place.name_error');
                 } elseif (!isset($allowedCategories[$submitted['category']])) {
                     $error = $this->translate('add_place.category_error');
-                } elseif ($noiseDb < 20 || $noiseDb > 100) {
+                } elseif (
+                    $submitted['location'] === ''
+                    || mb_strlen($submitted['location'], 'UTF-8') > 200
+                ) {
+                    $error = $this->translate('add_place.location_error');
+                } elseif (
+                    !is_int($noiseDb)
+                    || $noiseDb < 20
+                    || $noiseDb > 100
+                ) {
                     $error = $this->translate('add_place.noise_error');
+                } elseif (
+                    !is_float($latitude)
+                    || !is_float($longitude)
+                    || !is_finite($latitude)
+                    || !is_finite($longitude)
+                    || $latitude < -90
+                    || $latitude > 90
+                    || $longitude < -180
+                    || $longitude > 180
+                ) {
+                    $error = $this->translate('add_place.coordinates_error');
+                } elseif (mb_strlen($submitted['description'], 'UTF-8') > 5000) {
+                    $error = $this->translate('add_place.description_error');
                 } else {
-                    $placeId = $this->places->add(new Place(
+                    $this->places->submit(new Place(
                         id: null,
                         name: $submitted['name'],
                         category: $allowedCategories[$submitted['category']]['label'],
@@ -170,18 +208,13 @@ final class PlaceController extends AppController
                         noiseDb: $noiseDb,
                         light: 'Do weryfikacji',
                         crowd: 'Do weryfikacji',
-                        location: 'Warszawa',
-                        review: new PlaceReview(
-                            author: 'Nowe zgłoszenie społeczności',
-                            date: '',
-                            datetime: '',
-                            text: $submitted['description'] !== ''
-                                ? $submitted['description']
-                                : 'Brak dodatkowego opisu.',
-                        ),
-                    ));
+                        location: $submitted['location'],
+                        latitude: $latitude,
+                        longitude: $longitude,
+                        description: $submitted['description'],
+                    ), $this->getAuthenticatedUserId());
 
-                    $this->redirect('/places/' . $placeId);
+                    $this->redirect('/places/add?submitted=1');
                 }
             }
         }
@@ -190,8 +223,26 @@ final class PlaceController extends AppController
             'pageTitle' => $this->translate('add_place.page_title'),
             'maxAllowedNoise' => 55,
             'error' => $error,
+            'notice' => $notice,
             'submitted' => $submitted,
             'activePage' => 'add-place',
+            'externalStylesheets' => [[
+                'href' => 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+                'integrity' => 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',
+            ]],
+            'externalScripts' => [[
+                'src' => 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+                'integrity' => 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
+            ]],
+            'scripts' => ['/js/place-picker.js'],
+            'stylesheets' => ['/css/map.css'],
         ]);
+    }
+
+    private function postString(string $key): string
+    {
+        $value = $_POST[$key] ?? '';
+
+        return is_string($value) ? trim($value) : '';
     }
 }

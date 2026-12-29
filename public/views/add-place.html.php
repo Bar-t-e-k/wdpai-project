@@ -1,5 +1,8 @@
 <div class="page hero">
         <h1><?= htmlspecialchars($t('add_place.heading'), ENT_QUOTES, 'UTF-8') ?></h1>
+        <?php if ($notice !== null): ?>
+            <p class="form-notice" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
         <section class="surface-card">
             <h2><?= htmlspecialchars($t('add_place.measure_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
             <p><?= htmlspecialchars($t('add_place.noise_limit'), ENT_QUOTES, 'UTF-8') ?> <strong><?= (int)$maxAllowedNoise ?> dB</strong></p>
@@ -32,13 +35,41 @@
                 </p>
 
                 <p>
+                    <label for="location"><?= htmlspecialchars($t('add_place.location'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                    <input class="form-control-full" type="text" id="location" name="location" required maxlength="200" value="<?= htmlspecialchars($submitted['location'], ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars($t('add_place.location_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
+                </p>
+
+                <p id="place-picker-help"><?= htmlspecialchars($t('add_place.map_pick_help'), ENT_QUOTES, 'UTF-8') ?></p>
+                <div
+                    class="explore-map place-picker-map"
+                    id="place-picker-map"
+                    role="region"
+                    aria-label="<?= htmlspecialchars($t('add_place.map_aria'), ENT_QUOTES, 'UTF-8') ?>"
+                    aria-describedby="place-picker-help place-picker-status"
+                    data-selected-label="<?= htmlspecialchars($t('add_place.map_selected'), ENT_QUOTES, 'UTF-8') ?>"
+                    data-unavailable-message="<?= htmlspecialchars($t('home.map_unavailable'), ENT_QUOTES, 'UTF-8') ?>"
+                ></div>
+                <p id="place-picker-status" role="status" aria-live="polite"></p>
+
+                <div class="place-coordinates">
+                    <p>
+                        <label for="latitude"><?= htmlspecialchars($t('add_place.latitude'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                        <input class="form-control-full" type="number" id="latitude" name="latitude" min="-90" max="90" step="any" required value="<?= htmlspecialchars($submitted['latitude'], ENT_QUOTES, 'UTF-8') ?>">
+                    </p>
+                    <p>
+                        <label for="longitude"><?= htmlspecialchars($t('add_place.longitude'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                        <input class="form-control-full" type="number" id="longitude" name="longitude" min="-180" max="180" step="any" required value="<?= htmlspecialchars($submitted['longitude'], ENT_QUOTES, 'UTF-8') ?>">
+                    </p>
+                </div>
+
+                <p>
                     <label for="noise-db"><?= htmlspecialchars($t('add_place.noise'), ENT_QUOTES, 'UTF-8') ?></label><br>
-                    <input class="form-control-full" type="number" id="noise-db" name="noise_db" min="20" max="100" required value="<?= (int)($_POST['noise_db'] ?? 35) ?>">
+                    <input class="form-control-full" type="number" id="noise-db" name="noise_db" min="20" max="100" required value="<?= htmlspecialchars($submitted['noiseDb'], ENT_QUOTES, 'UTF-8') ?>">
                 </p>
 
                 <p>
                     <label for="description"><?= htmlspecialchars($t('add_place.description'), ENT_QUOTES, 'UTF-8') ?></label><br>
-                    <textarea class="form-control-full" id="description" name="description" rows="4" placeholder="<?= htmlspecialchars($t('add_place.description_placeholder'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <textarea class="form-control-full" id="description" name="description" rows="4" maxlength="5000" placeholder="<?= htmlspecialchars($t('add_place.description_placeholder'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                 </p>
 
                 <button type="submit"><?= htmlspecialchars($t('add_place.submit'), ENT_QUOTES, 'UTF-8') ?></button>

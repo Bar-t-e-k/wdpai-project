@@ -54,6 +54,13 @@
                 </dl>
             </section>
 
+            <?php if ($placeDescription !== ''): ?>
+                <section class="place-detail-card" aria-labelledby="place-description-heading">
+                    <h2 id="place-description-heading"><?= htmlspecialchars($t('place.description'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= nl2br(htmlspecialchars($placeDescription, ENT_QUOTES, 'UTF-8')) ?></p>
+                </section>
+            <?php endif; ?>
+
             <section class="place-detail-card" aria-labelledby="noise-chart-heading">
                 <div class="place-detail-card__heading">
                     <div>
@@ -109,15 +116,19 @@
                         <h2 id="reviews-heading"><?= htmlspecialchars($t('place.reviews'), ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
                 </div>
-                <article class="place-review">
-                    <header>
-                        <h3><?= htmlspecialchars($placeReview['author'], ENT_QUOTES, 'UTF-8') ?></h3>
-                        <time datetime="<?= htmlspecialchars($placeReview['datetime'], ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($placeReview['date'], ENT_QUOTES, 'UTF-8') ?>
-                        </time>
-                    </header>
-                    <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
-                </article>
+                <?php if ($placeReview['text'] !== ''): ?>
+                    <article class="place-review">
+                        <header>
+                            <h3><?= htmlspecialchars($placeReview['author'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <time datetime="<?= htmlspecialchars($placeReview['datetime'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($placeReview['date'], ENT_QUOTES, 'UTF-8') ?>
+                            </time>
+                        </header>
+                        <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
+                    </article>
+                <?php else: ?>
+                    <p class="place-detail-note"><?= htmlspecialchars($t('place.no_reviews'), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
             </section>
         </section>
 

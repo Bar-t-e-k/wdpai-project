@@ -95,6 +95,8 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `05-remove-demo-places-add-coordinates.sql` removes only the three known
   sample rows from an existing places table and adds validated optional
   coordinates for map locations.
+- `06-place-submissions.sql` adds place descriptions and the pending/approved/
+  rejected workflow, preserving existing places as approved.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -122,6 +124,17 @@ volume, run:
 ```bash
 docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/05-remove-demo-places-add-coordinates.sql'
 ```
+
+After migration 05, add the place submission workflow to an existing volume.
+The users table from migration 02 must exist first because submitters and
+moderators are linked to it:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/06-place-submissions.sql'
+```
+
+New places remain private until a moderator or admin approves them. Rejections
+are retained with the reviewer and decision time; they are not publicly listed.
 
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.

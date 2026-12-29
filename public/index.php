@@ -71,7 +71,9 @@ $placeControllerFactory = static function () use ($database, $translator): Place
     return new PlaceController(new PlaceRepository($database->connect()), $translator);
 };
 $communityControllerFactory = static fn (): CommunityController => new CommunityController($translator);
-$moderationControllerFactory = static fn (): ModerationController => new ModerationController($translator);
+$moderationControllerFactory = static function () use ($database, $translator): ModerationController {
+    return new ModerationController(new PlaceRepository($database->connect()), $translator);
+};
 
 $routing = new Routing();
 
@@ -89,6 +91,8 @@ $routing->post('/logout', $authControllerFactory, 'logout');
 $routing->get('/places/add', $placeControllerFactory, 'add');
 $routing->post('/places/add', $placeControllerFactory, 'add');
 $routing->get('/places/{id}', $placeControllerFactory, 'show');
+$routing->post('/moderation/places/{id}/approve', $moderationControllerFactory, 'approvePlace');
+$routing->post('/moderation/places/{id}/reject', $moderationControllerFactory, 'rejectPlace');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

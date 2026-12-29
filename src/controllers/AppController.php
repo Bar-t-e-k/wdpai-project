@@ -46,6 +46,17 @@ abstract class AppController
             : User::ROLE_USER;
     }
 
+    protected function getAuthenticatedUserId(): int
+    {
+        $userId = $_SESSION['user_id'] ?? null;
+
+        if (!is_int($userId) || $userId < 1) {
+            throw new \LogicException('Authenticated session has no valid user ID.');
+        }
+
+        return $userId;
+    }
+
     protected function requireModerator(): void
     {
         $this->requireAuthentication();

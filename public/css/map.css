@@ -7,6 +7,17 @@
     z-index: 0;
 }
 
+.place-picker-map {
+    min-height: 24rem;
+    height: 24rem;
+}
+
+.place-coordinates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
 .explore-map--empty,
 .explore-map--unavailable {
     display: grid;
@@ -36,5 +47,15 @@
     .explore-map {
         min-height: 22rem;
         height: 55vh;
+    }
+
+    .place-picker-map {
+        min-height: 22rem;
+        height: 22rem;
+    }
+
+    .place-coordinates {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
 }

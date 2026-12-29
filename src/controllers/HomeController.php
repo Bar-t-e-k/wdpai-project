@@ -35,6 +35,12 @@ final class HomeController extends AppController
                 $first->getNoiseDb() <=> $second->getNoiseDb(),
         );
         $featuredPlaces = array_slice($featuredPlaces, 0, 3);
+        $featuredCategories = [];
+        foreach ($featuredPlaces as $place) {
+            $featuredCategories[$place->getId() ?? 0] = $this->translate(
+                'category.' . $place->getCategoryKey(),
+            );
+        }
 
         $mapPlaces = array_values(array_map(
             static fn (Place $place): array => [
@@ -71,6 +77,7 @@ final class HomeController extends AppController
             'placeCount' => count($places),
             'averageNoise' => $averageNoise,
             'featuredPlaces' => $featuredPlaces,
+            'featuredCategories' => $featuredCategories,
             'mapPlaces' => $mapPlaces,
             'selectedPlaceId' => $selectedPlaceId,
             'mapEmptyMessage' => $this->translate('home.map_empty'),
