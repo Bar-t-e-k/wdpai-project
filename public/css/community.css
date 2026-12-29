@@ -21,6 +21,13 @@
   color: var(--color-muted);
 }
 
+.community-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .community-eyebrow {
   color: var(--color-brand);
   font-size: 0.72rem;
@@ -305,6 +312,57 @@
 
 .community-login-prompt {
   margin: 0;
+}
+
+.community-form-card {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.community-form-card form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.community-form-card form > p {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.community-form-card label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.community-form-card form > p.knowledge-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.knowledge-author-status {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.knowledge-author-status p {
+  margin: 0;
+}
+
+.knowledge-article__summary {
+  border-left: 3px solid var(--color-brand);
+  color: var(--color-muted);
+  margin: 0 0 1.25rem;
+  padding-left: 1rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
 }
 
 .community-knowledge {

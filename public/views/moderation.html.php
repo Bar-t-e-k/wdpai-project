@@ -68,6 +68,45 @@
         <?php endif; ?>
     </section>
 
+    <section class="moderation-queue" aria-labelledby="moderation-author-requests-heading">
+        <header class="moderation-section-heading">
+            <div>
+                <h2 id="moderation-author-requests-heading"><?= htmlspecialchars($t('moderation.author_requests'), ENT_QUOTES, 'UTF-8') ?></h2>
+                <p><?= htmlspecialchars($t('moderation.author_requests_intro'), ENT_QUOTES, 'UTF-8') ?></p>
+            </div>
+            <span><?= htmlspecialchars($t('moderation.pending_count', ['count' => count($pendingAuthorRequests)]), ENT_QUOTES, 'UTF-8') ?></span>
+        </header>
+
+        <?php if ($pendingAuthorRequests === []): ?>
+            <p class="places-empty"><?= htmlspecialchars($t('moderation.author_requests_empty'), ENT_QUOTES, 'UTF-8') ?></p>
+        <?php else: ?>
+            <?php foreach ($pendingAuthorRequests as $request): ?>
+                <article class="moderation-item">
+                    <header>
+                        <span class="moderation-badge moderation-badge--warning"><?= htmlspecialchars($t('moderation.author_request'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <time datetime="<?= htmlspecialchars($request['submittedAt'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($request['dateLabel'], ENT_QUOTES, 'UTF-8') ?>
+                        </time>
+                    </header>
+                    <h3><?= htmlspecialchars($request['username'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <footer>
+                        <span><?= htmlspecialchars($t('moderation.author_access_review'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <div>
+                            <form action="/moderation/knowledge-author-requests/<?= (int) $request['id'] ?>/reject" method="POST">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button class="btn-secondary" type="submit"><?= htmlspecialchars($t('moderation.reject'), ENT_QUOTES, 'UTF-8') ?></button>
+                            </form>
+                            <form action="/moderation/knowledge-author-requests/<?= (int) $request['id'] ?>/approve" method="POST">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button class="btn-primary" type="submit"><?= htmlspecialchars($t('moderation.approve_author'), ENT_QUOTES, 'UTF-8') ?></button>
+                            </form>
+                        </div>
+                    </footer>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
+
     <section class="moderation-queue" aria-labelledby="moderation-posts-heading">
         <header class="moderation-section-heading">
             <div>

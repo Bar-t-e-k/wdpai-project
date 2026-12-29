@@ -13,7 +13,7 @@ structure.
 | Accounts | Register, sign in, and submit places; passwords are stored as hashes. |
 | Login protection | Limit sign-in attempts to five per remote IP in a rolling 15-minute window. |
 | Languages | Switch the interface between Polish and English; the selection is stored in the session. |
-| Community and moderation | Read public forum posts and comments; signed-in users can post, comment, or report comments. New posts and comment reports are reviewed by moderators. |
+| Community and moderation | Read public forum posts and knowledge-base articles; signed-in users can post, comment, report comments, and apply to become a knowledge author. |
 | Request protection | Protect form submissions with session-based CSRF tokens. |
 
 ## Technology
@@ -100,6 +100,9 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `07-create-community.sql` creates localized forum categories, posts,
   comments, and comment reports. It requires the `users` table from migration
   02; new posts are pending moderation by default.
+- `08-create-knowledge-base.sql` adds the separate approved-author permission,
+  author applications, localized knowledge categories, and published articles.
+  It requires the `users` table from migration 02.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -150,6 +153,17 @@ The migration seeds the four forum categories but no example posts. Forum posts
 remain private until approved. Comments on published posts are visible
 immediately; signed-in users can report them for moderator review.
 
+To add the knowledge base and author-application workflow to an existing
+database volume, ensure migration 02 has created `users`, then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/08-create-knowledge-base.sql'
+```
+
+The migration seeds article categories but no example articles. Author
+applications are reviewed by a moderator or admin; only approved authors can
+publish, and their articles are public immediately after saving.
+
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.
 
@@ -170,12 +184,13 @@ If SMTP is unavailable, the account remains created and the failure is logged
 server-side; the browser receives the same generic registration response used
 for an already-registered address.
 
-Places, published community posts, and their comments are public. Adding a
-place, creating a forum post, commenting, or reporting a comment requires a
-signed-in account. Forum posts are not public until approved. Moderation
-requires the `moderator` or `admin` role. There are no built-in administrator
-credentials; assign elevated roles through the `users.role` column in the
-database.
+Places, published community posts, comments, and knowledge-base articles are
+public. Adding a place, creating a forum post, commenting, or reporting a
+comment requires a signed-in account. Forum posts are not public until
+approved. Knowledge articles can only be published by users whose separate
+author application was approved. Moderation requires the `moderator` or
+`admin` role. There are no built-in administrator credentials; assign elevated
+roles through the `users.role` column in the database.
 
 When HTTPS terminates at a reverse proxy, configure it to overwrite
 `X-Forwarded-Proto` with the original request scheme (`https` for HTTPS).
@@ -199,9 +214,15 @@ remains disabled.
 | `/community/posts/{id}` | Public | Read a published post and comments |
 | `/community/posts/{id}/comments` (POST) | Signed-in users | Add a comment |
 | `/community/posts/{id}/comments/{commentId}/report` (POST) | Signed-in users | Report a comment |
+| `/knowledge` | Public | Browse and search published articles |
+| `/knowledge/articles/{id}` | Public | Read a published article |
+| `/knowledge/author-request` | Signed-in users | Apply for author status |
+| `/knowledge/new` | Approved authors | Open the article form |
+| `/knowledge/articles` (POST) | Approved authors | Publish an article |
 | `/moderation` | Moderators and admins | Moderation page |
 | `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
 | `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
+| `/moderation/knowledge-author-requests/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on an author application |
 | `/register` | Signed-out users | Create an account |
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
@@ -269,6 +290,10 @@ erDiagram
   users ||--o{ community_comments : authors
   community_comments ||--o{ community_comment_reports : receives
   users ||--o{ community_comment_reports : reports
+  users ||--o{ knowledge_author_requests : applies
+  users ||--o{ knowledge_author_requests : reviews
+  knowledge_categories ||--o{ knowledge_articles : groups
+  users ||--o{ knowledge_articles : authors
 
   places {
     BIGINT id PK
@@ -305,6 +330,7 @@ erDiagram
     VARCHAR password_hash
     VARCHAR full_name
     VARCHAR role
+    BOOLEAN is_knowledge_author
   }
   login_attempts {
     BIGINT id PK
@@ -344,6 +370,29 @@ erDiagram
     VARCHAR status
     BIGINT reviewed_by FK
   }
+  knowledge_author_requests {
+    BIGINT id PK
+    BIGINT user_id FK
+    VARCHAR status
+    BIGINT reviewed_by FK
+    TIMESTAMPTZ reviewed_at
+  }
+  knowledge_categories {
+    BIGINT id PK
+    VARCHAR slug
+    VARCHAR label_pl
+    VARCHAR label_en
+    BOOLEAN is_active
+  }
+  knowledge_articles {
+    BIGINT id PK
+    BIGINT category_id FK
+    BIGINT author_id FK
+    VARCHAR title
+    VARCHAR summary
+    TEXT body
+    TIMESTAMPTZ published_at
+  }
 ```
 
 ## Development and verification
@@ -366,9 +415,12 @@ users cannot add places or open moderation, regular users cannot open
 moderation, the community remains readable while signed out, signed-out
 submissions are blocked, new posts remain hidden until approval, comments
 appear immediately, reports can be dismissed or hide comments, and switching
-`lang` preserves the current route and filters. Check mobile navigation, the
-theme toggle, and the five-attempt login limit in a disposable local
-environment before release.
+`lang` preserves the current route and filters. Also submit an author
+application, verify that it remains pending until moderation, approve it, and
+confirm that the approved author can publish an article that appears publicly
+without entering the forum-post queue. Check mobile navigation, the theme
+toggle, and the five-attempt login limit in a disposable local environment
+before release.
 
 ## Development workflow
 

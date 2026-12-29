@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\Place;
 use App\Repository\CommunityRepository;
+use App\Repository\KnowledgeRepository;
 use App\Repository\PlaceRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
@@ -15,6 +16,7 @@ final class ModerationController extends AppController
     public function __construct(
         private readonly PlaceRepository $places,
         private readonly CommunityRepository $community,
+        private readonly KnowledgeRepository $knowledge,
         Translator $translator,
     ) {
         parent::__construct($translator);
@@ -62,6 +64,15 @@ final class ModerationController extends AppController
             ],
             $this->community->pendingCommentReports(),
         );
+        $pendingAuthorRequests = array_map(
+            fn (array $request): array => [
+                ...$request,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($request['submittedAt']),
+                ),
+            ],
+            $this->knowledge->pendingAuthorRequests(),
+        );
 
         $this->render('moderation', [
             'pageTitle' => $this->translate('moderation.page_title'),
@@ -69,6 +80,7 @@ final class ModerationController extends AppController
             'pendingPlaces' => $pendingPlaces,
             'pendingPosts' => $pendingPosts,
             'pendingReports' => $pendingReports,
+            'pendingAuthorRequests' => $pendingAuthorRequests,
             'decisionNotice' => $noticeKey === null
                 ? null
                 : $this->translate($noticeKey),
@@ -139,6 +151,28 @@ final class ModerationController extends AppController
         $this->redirect('/moderation?report_decision=' . ($updated ? 'safe' : 'already'));
     }
 
+    public function approveAuthorRequest(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->knowledge->decideAuthorRequest(
+            $id,
+            $this->getAuthenticatedUserId(),
+            true,
+        );
+        $this->redirect('/moderation?author_decision=' . ($updated ? 'approved' : 'already'));
+    }
+
+    public function rejectAuthorRequest(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->knowledge->decideAuthorRequest(
+            $id,
+            $this->getAuthenticatedUserId(),
+            false,
+        );
+        $this->redirect('/moderation?author_decision=' . ($updated ? 'rejected' : 'already'));
+    }
+
     private function ensureModeratorPost(): void
     {
         $this->requireModerator();
@@ -176,6 +210,16 @@ final class ModerationController extends AppController
                 'hidden' => 'moderation.comment_hidden_notice',
                 'safe' => 'moderation.report_dismissed_notice',
                 'already' => 'moderation.report_already_decided',
+                default => null,
+            };
+        }
+
+        $authorDecision = $_GET['author_decision'] ?? null;
+        if (is_string($authorDecision)) {
+            return match ($authorDecision) {
+                'approved' => 'moderation.author_approved_notice',
+                'rejected' => 'moderation.author_rejected_notice',
+                'already' => 'moderation.author_already_decided',
                 default => null,
             };
         }

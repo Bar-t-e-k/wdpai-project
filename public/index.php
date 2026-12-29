@@ -7,10 +7,12 @@ use App\Controller\HomeController;
 use App\Controller\AuthController;
 use App\Controller\PlaceController;
 use App\Controller\CommunityController;
+use App\Controller\KnowledgeController;
 use App\Controller\ModerationController;
 use App\Database;
 use App\Repository\LoginAttemptRepository;
 use App\Repository\CommunityRepository;
+use App\Repository\KnowledgeRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
@@ -74,12 +76,16 @@ $placeControllerFactory = static function () use ($database, $translator): Place
 $communityControllerFactory = static function () use ($database, $translator): CommunityController {
     return new CommunityController(new CommunityRepository($database->connect()), $translator);
 };
+$knowledgeControllerFactory = static function () use ($database, $translator): KnowledgeController {
+    return new KnowledgeController(new KnowledgeRepository($database->connect()), $translator);
+};
 $moderationControllerFactory = static function () use ($database, $translator): ModerationController {
     $connection = $database->connect();
 
     return new ModerationController(
         new PlaceRepository($connection),
         new CommunityRepository($connection),
+        new KnowledgeRepository($connection),
         $translator,
     );
 };
@@ -99,6 +105,12 @@ $routing->post(
     $communityControllerFactory,
     'reportComment',
 );
+$routing->get('/knowledge', $knowledgeControllerFactory, 'index');
+$routing->get('/knowledge/author-request', $knowledgeControllerFactory, 'authorRequest');
+$routing->post('/knowledge/author-request', $knowledgeControllerFactory, 'submitAuthorRequest');
+$routing->get('/knowledge/new', $knowledgeControllerFactory, 'newArticle');
+$routing->post('/knowledge/articles', $knowledgeControllerFactory, 'createArticle');
+$routing->get('/knowledge/articles/{id}', $knowledgeControllerFactory, 'show');
 $routing->get('/moderation', $moderationControllerFactory, 'index');
 
 $routing->get('/login', $authControllerFactory, 'login');
@@ -122,6 +134,16 @@ $routing->post(
     '/moderation/comment-reports/{id}/safe',
     $moderationControllerFactory,
     'markCommentReportSafe',
+);
+$routing->post(
+    '/moderation/knowledge-author-requests/{id}/approve',
+    $moderationControllerFactory,
+    'approveAuthorRequest',
+);
+$routing->post(
+    '/moderation/knowledge-author-requests/{id}/reject',
+    $moderationControllerFactory,
+    'rejectAuthorRequest',
 );
 
 $routeFound = $routing->dispatch(

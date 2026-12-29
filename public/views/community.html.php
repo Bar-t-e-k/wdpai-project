@@ -5,11 +5,14 @@
             <h1><?= htmlspecialchars($t('community.heading'), ENT_QUOTES, 'UTF-8') ?></h1>
             <p><?= htmlspecialchars($t('community.intro'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
-        <?php if ($isAuthenticated): ?>
-            <a class="btn-primary" href="/community/new"><?= htmlspecialchars($t('community.new_post'), ENT_QUOTES, 'UTF-8') ?></a>
-        <?php else: ?>
-            <a class="btn-primary" href="/login"><?= htmlspecialchars($t('community.login_to_post'), ENT_QUOTES, 'UTF-8') ?></a>
-        <?php endif; ?>
+        <div class="community-heading__actions">
+            <a class="btn-secondary" href="/knowledge"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
+            <?php if ($isAuthenticated): ?>
+                <a class="btn-primary" href="/community/new"><?= htmlspecialchars($t('community.new_post'), ENT_QUOTES, 'UTF-8') ?></a>
+            <?php else: ?>
+                <a class="btn-primary" href="/login"><?= htmlspecialchars($t('community.login_to_post'), ENT_QUOTES, 'UTF-8') ?></a>
+            <?php endif; ?>
+        </div>
     </header>
 
     <?php if ($notice !== null): ?>
