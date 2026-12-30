@@ -221,6 +221,19 @@ apply any missing prerequisite migrations before starting the cleanup service.
 The service runs a transaction and reports deleted row counts, but it does not
 provide a restore mechanism.
 
+### Updating an existing local database
+
+Do not delete Docker volumes to apply these changes. Back up the local database,
+build the images, and start only `db` before applying any missing SQL migrations.
+Apply required migrations in numeric order and confirm each one has not already
+been applied; migration 05 removes three specifically identified sample places.
+Start the remaining services only after migrations 04, 06, 07, 08, and 09 are
+present, because the retention worker starts automatically when the database is
+healthy. There is no separate schema migration for the retention worker.
+
+On a new, empty volume, the database initialization scripts run automatically;
+`docker compose up --build -d` starts the full stack after initialization.
+
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.
 
