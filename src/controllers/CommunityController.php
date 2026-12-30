@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
 use App\Repository\CommunityRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
@@ -245,6 +246,11 @@ final class CommunityController extends AppController
             'reportNotice' => $reportNotice,
             'commentNotice' => $commentNotice,
             'isAuthenticated' => $this->isAuthenticated(),
+            'isModerator' => $this->isAuthenticated()
+                && in_array($this->getUserRole(), [
+                    User::ROLE_MODERATOR,
+                    User::ROLE_ADMIN,
+                ], true),
         ]);
     }
 

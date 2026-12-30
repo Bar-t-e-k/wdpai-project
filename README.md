@@ -103,6 +103,9 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `08-create-knowledge-base.sql` adds the separate approved-author permission,
   author applications, localized knowledge categories, and published articles.
   It requires the `users` table from migration 02.
+- `09-moderation-audit.sql` enables hidden forum-post status and creates the
+  moderator action history. It requires the users, forum, and knowledge-base
+  tables from migrations 02, 07, and 08.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -164,6 +167,20 @@ The migration seeds article categories but no example articles. Author
 applications are reviewed by a moderator or admin; only approved authors can
 publish, and their articles are public immediately after saving.
 
+To enable unified moderation and its audit history on an existing volume,
+apply the prior schema migrations first (including 07 and 08), then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/09-moderation-audit.sql'
+```
+
+Moderators can hide already published forum posts and comments without deleting
+them; pending comment reports for hidden content are resolved as part of the
+action. The moderation page shows a unified pending queue and the 50 most
+recent decisions with moderator, action, target type, and target ID.
+The new audit log records decisions made after migration 09; it does not
+backfill earlier decisions from the existing per-record review fields.
+
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.
 
@@ -223,6 +240,8 @@ remains disabled.
 | `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
 | `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
 | `/moderation/knowledge-author-requests/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on an author application |
+| `/moderation/posts/{id}/hide` (POST) | Moderators and admins | Hide a published forum post |
+| `/moderation/comments/{id}/hide` (POST) | Moderators and admins | Hide a comment without requiring a report |
 | `/register` | Signed-out users | Create an account |
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
@@ -420,7 +439,10 @@ application, verify that it remains pending until moderation, approve it, and
 confirm that the approved author can publish an article that appears publicly
 without entering the forum-post queue. Check mobile navigation, the theme
 toggle, and the five-attempt login limit in a disposable local environment
-before release.
+before release. As a moderator, also verify that all four review item types
+appear together in the queue, that a published post and comment can be hidden
+without deleting their records, and that each new decision appears in the
+audit history.
 
 ## Development workflow
 

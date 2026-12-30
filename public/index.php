@@ -13,6 +13,7 @@ use App\Database;
 use App\Repository\LoginAttemptRepository;
 use App\Repository\CommunityRepository;
 use App\Repository\KnowledgeRepository;
+use App\Repository\ModerationAuditRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\UserRepository;
 use App\Routing;
@@ -58,7 +59,12 @@ $translator = new Translator($locale);
 $database = new Database();
 $defaultControllerFactory = static fn (): DefaultController => new DefaultController($translator);
 $homeControllerFactory = static function () use ($database, $translator): HomeController {
-    return new HomeController(new PlaceRepository($database->connect()), $translator);
+    $connection = $database->connect();
+
+    return new HomeController(
+        new PlaceRepository($connection, new ModerationAuditRepository($connection)),
+        $translator,
+    );
 };
 $authControllerFactory = static function () use ($database, $translator): AuthController {
     $connection = $database->connect();
@@ -71,21 +77,38 @@ $authControllerFactory = static function () use ($database, $translator): AuthCo
     );
 };
 $placeControllerFactory = static function () use ($database, $translator): PlaceController {
-    return new PlaceController(new PlaceRepository($database->connect()), $translator);
+    $connection = $database->connect();
+
+    return new PlaceController(
+        new PlaceRepository($connection, new ModerationAuditRepository($connection)),
+        $translator,
+    );
 };
 $communityControllerFactory = static function () use ($database, $translator): CommunityController {
-    return new CommunityController(new CommunityRepository($database->connect()), $translator);
+    $connection = $database->connect();
+
+    return new CommunityController(
+        new CommunityRepository($connection, new ModerationAuditRepository($connection)),
+        $translator,
+    );
 };
 $knowledgeControllerFactory = static function () use ($database, $translator): KnowledgeController {
-    return new KnowledgeController(new KnowledgeRepository($database->connect()), $translator);
+    $connection = $database->connect();
+
+    return new KnowledgeController(
+        new KnowledgeRepository($connection, new ModerationAuditRepository($connection)),
+        $translator,
+    );
 };
 $moderationControllerFactory = static function () use ($database, $translator): ModerationController {
     $connection = $database->connect();
+    $audit = new ModerationAuditRepository($connection);
 
     return new ModerationController(
-        new PlaceRepository($connection),
-        new CommunityRepository($connection),
-        new KnowledgeRepository($connection),
+        new PlaceRepository($connection, $audit),
+        new CommunityRepository($connection, $audit),
+        new KnowledgeRepository($connection, $audit),
+        $audit,
         $translator,
     );
 };
@@ -145,6 +168,8 @@ $routing->post(
     $moderationControllerFactory,
     'rejectAuthorRequest',
 );
+$routing->post('/moderation/posts/{id}/hide', $moderationControllerFactory, 'hidePublishedPost');
+$routing->post('/moderation/comments/{id}/hide', $moderationControllerFactory, 'hidePublishedComment');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

@@ -23,6 +23,12 @@
         <h1><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="community-post__author"><?= htmlspecialchars($t('community.author_label', ['name' => $post['author']]), ENT_QUOTES, 'UTF-8') ?></p>
         <div class="community-post__body"><?= nl2br(htmlspecialchars($post['body'], ENT_QUOTES, 'UTF-8')) ?></div>
+        <?php if ($isModerator): ?>
+            <form class="moderation-inline-action" action="/moderation/posts/<?= (int) $post['id'] ?>/hide" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <button class="btn-secondary" type="submit"><?= htmlspecialchars($t('moderation.hide_post'), ENT_QUOTES, 'UTF-8') ?></button>
+            </form>
+        <?php endif; ?>
     </article>
 
     <section class="community-comments" id="comments" aria-labelledby="community-comments-heading">
@@ -39,6 +45,12 @@
                         </time>
                     </header>
                     <p><?= nl2br(htmlspecialchars($comment['body'], ENT_QUOTES, 'UTF-8')) ?></p>
+                    <?php if ($isModerator): ?>
+                        <form class="moderation-inline-action" action="/moderation/comments/<?= (int) $comment['id'] ?>/hide" method="POST">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                            <button class="btn-secondary" type="submit"><?= htmlspecialchars($t('moderation.hide_comment'), ENT_QUOTES, 'UTF-8') ?></button>
+                        </form>
+                    <?php endif; ?>
                     <?php if ($isAuthenticated): ?>
                         <details class="community-comment__report">
                             <summary><?= htmlspecialchars($t('community.report_comment'), ENT_QUOTES, 'UTF-8') ?></summary>

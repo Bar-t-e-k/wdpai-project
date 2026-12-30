@@ -9,7 +9,10 @@ use Throwable;
 
 final class CommunityRepository
 {
-    public function __construct(private PDO $database)
+    public function __construct(
+        private PDO $database,
+        private ModerationAuditRepository $audit,
+    )
     {
     }
 
@@ -316,21 +319,165 @@ final class CommunityRepository
 
     public function decidePost(int $id, int $reviewerId, bool $approve): bool
     {
-        $statement = $this->database->prepare(
-            'UPDATE community_posts
-             SET status = :status,
-                 reviewed_by = :reviewed_by,
-                 reviewed_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id AND status = \'pending\''
-        );
-        $statement->execute([
-            'id' => $id,
-            'status' => $approve ? 'approved' : 'rejected',
-            'reviewed_by' => $reviewerId,
-        ]);
+        $this->database->beginTransaction();
 
-        return $statement->rowCount() === 1;
+        try {
+            $statement = $this->database->prepare(
+                'UPDATE community_posts
+                 SET status = :status,
+                     reviewed_by = :reviewed_by,
+                     reviewed_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id AND status = \'pending\''
+            );
+            $statement->execute([
+                'id' => $id,
+                'status' => $approve ? 'approved' : 'rejected',
+                'reviewed_by' => $reviewerId,
+            ]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $this->audit->record(
+                $reviewerId,
+                $approve ? 'post_approved' : 'post_rejected',
+                'community_post',
+                $id,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function hidePublishedPost(int $id, int $moderatorId): bool
+    {
+        $this->database->beginTransaction();
+
+        try {
+            $hide = $this->database->prepare(
+                'UPDATE community_posts
+                 SET status = \'hidden\',
+                     hidden_by = :moderator_id,
+                     hidden_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id AND status = \'approved\''
+            );
+            $hide->execute([
+                'id' => $id,
+                'moderator_id' => $moderatorId,
+            ]);
+
+            if ($hide->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $resolveReports = $this->database->prepare(
+                'UPDATE community_comment_reports
+                 SET status = \'resolved\',
+                     reviewed_by = :moderator_id,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE status = \'pending\'
+                   AND comment_id IN (
+                       SELECT community_comments.id
+                       FROM community_comments
+                       WHERE community_comments.post_id = :post_id
+                   )'
+            );
+            $resolveReports->execute([
+                'post_id' => $id,
+                'moderator_id' => $moderatorId,
+            ]);
+
+            $this->audit->record(
+                $moderatorId,
+                'post_hidden',
+                'community_post',
+                $id,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function hidePublishedComment(int $id, int $moderatorId): bool
+    {
+        $this->database->beginTransaction();
+
+        try {
+            $hide = $this->database->prepare(
+                'UPDATE community_comments
+                 SET is_hidden = TRUE,
+                     hidden_by = :moderator_id,
+                     hidden_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                   AND is_hidden = FALSE
+                   AND EXISTS (
+                       SELECT 1
+                       FROM community_posts
+                       WHERE community_posts.id = community_comments.post_id
+                         AND community_posts.status = \'approved\'
+                   )'
+            );
+            $hide->execute([
+                'id' => $id,
+                'moderator_id' => $moderatorId,
+            ]);
+
+            if ($hide->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $resolveReports = $this->database->prepare(
+                'UPDATE community_comment_reports
+                 SET status = \'resolved\',
+                     reviewed_by = :moderator_id,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE comment_id = :comment_id
+                   AND status = \'pending\''
+            );
+            $resolveReports->execute([
+                'comment_id' => $id,
+                'moderator_id' => $moderatorId,
+            ]);
+
+            $this->audit->record(
+                $moderatorId,
+                'comment_hidden',
+                'community_comment',
+                $id,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     /**
@@ -428,6 +575,13 @@ final class CommunityRepository
 
                     return false;
                 }
+
+                $this->audit->record(
+                    $reviewerId,
+                    'comment_hidden',
+                    'community_comment',
+                    (int) $commentId,
+                );
             } else {
                 $dismiss = $this->database->prepare(
                     'UPDATE community_comment_reports
@@ -446,6 +600,13 @@ final class CommunityRepository
 
                     return false;
                 }
+
+                $this->audit->record(
+                    $reviewerId,
+                    'comment_report_dismissed',
+                    'community_comment_report',
+                    $reportId,
+                );
             }
 
             $this->database->commit();

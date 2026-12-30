@@ -18,8 +18,10 @@ final class PlaceRepository
         description, submission_status, submitted_by, reviewed_by, reviewed_at
     ';
 
-    public function __construct(private PDO $database)
-    {
+    public function __construct(
+        private PDO $database,
+        private ModerationAuditRepository $audit,
+    ) {
     }
 
     /** @return list<Place> */
@@ -194,22 +196,46 @@ final class PlaceRepository
         int $reviewerId,
         string $decision,
     ): bool {
-        $statement = $this->database->prepare(
-            'UPDATE places
-             SET submission_status = :decision,
-                 reviewed_by = :reviewed_by,
-                 reviewed_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id
-               AND submission_status = \'pending\''
-        );
-        $statement->execute([
-            'id' => $id,
-            'decision' => $decision,
-            'reviewed_by' => $reviewerId,
-        ]);
+        $this->database->beginTransaction();
 
-        return $statement->rowCount() === 1;
+        try {
+            $statement = $this->database->prepare(
+                'UPDATE places
+                 SET submission_status = :decision,
+                     reviewed_by = :reviewed_by,
+                     reviewed_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                   AND submission_status = \'pending\''
+            );
+            $statement->execute([
+                'id' => $id,
+                'decision' => $decision,
+                'reviewed_by' => $reviewerId,
+            ]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $this->audit->record(
+                $reviewerId,
+                $decision === 'approved' ? 'place_approved' : 'place_rejected',
+                'place',
+                $id,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     public function update(int $id, Place $place): bool

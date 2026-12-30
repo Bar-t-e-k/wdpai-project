@@ -9,8 +9,10 @@ use Throwable;
 
 final class KnowledgeRepository
 {
-    public function __construct(private PDO $database)
-    {
+    public function __construct(
+        private PDO $database,
+        private ModerationAuditRepository $audit,
+    ) {
     }
 
     /**
@@ -302,6 +304,12 @@ final class KnowledgeRepository
                 return false;
             }
 
+            $this->audit->record(
+                $reviewerId,
+                $approve ? 'author_request_approved' : 'author_request_rejected',
+                'knowledge_author_request',
+                $requestId,
+            );
             $this->database->commit();
 
             return true;

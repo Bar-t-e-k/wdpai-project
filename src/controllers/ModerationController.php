@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Model\Place;
 use App\Repository\CommunityRepository;
 use App\Repository\KnowledgeRepository;
+use App\Repository\ModerationAuditRepository;
 use App\Repository\PlaceRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
@@ -17,6 +18,7 @@ final class ModerationController extends AppController
         private readonly PlaceRepository $places,
         private readonly CommunityRepository $community,
         private readonly KnowledgeRepository $knowledge,
+        private readonly ModerationAuditRepository $audit,
         Translator $translator,
     ) {
         parent::__construct($translator);
@@ -74,13 +76,95 @@ final class ModerationController extends AppController
             $this->knowledge->pendingAuthorRequests(),
         );
 
+        $queue = [];
+        foreach ($pendingPlaces as $place) {
+            $queue[] = [
+                'type' => 'place',
+                'id' => $place['id'],
+                'title' => $place['name'],
+                'body' => $place['description'] !== ''
+                    ? $place['description']
+                    : $place['location'],
+                'meta' => [
+                    $place['category'],
+                    $place['location'],
+                    $this->translate('place.noise') . ': ' . $place['noiseDb'] . ' dB',
+                ],
+                'createdAt' => $place['submittedAtDateTime'],
+                'dateLabel' => $place['submittedAt'],
+            ];
+        }
+        foreach ($pendingPosts as $post) {
+            $queue[] = [
+                'type' => 'post',
+                'id' => $post['id'],
+                'title' => $post['title'],
+                'body' => $post['body'],
+                'meta' => [
+                    $post['categoryLabel'],
+                    $this->translate('community.author_label', ['name' => $post['author']]),
+                ],
+                'createdAt' => $post['createdAt'],
+                'dateLabel' => $post['dateLabel'],
+            ];
+        }
+        foreach ($pendingReports as $report) {
+            $queue[] = [
+                'type' => 'comment_report',
+                'id' => $report['id'],
+                'title' => $report['postTitle'],
+                'body' => $report['commentBody'],
+                'meta' => [
+                    $this->translate('moderation.reported_by', ['name' => $report['reporter']]),
+                    $this->translate('moderation.report_reason', ['reason' => $report['reason']]),
+                ],
+                'createdAt' => $report['createdAt'],
+                'dateLabel' => $report['dateLabel'],
+            ];
+        }
+        foreach ($pendingAuthorRequests as $request) {
+            $queue[] = [
+                'type' => 'author_request',
+                'id' => $request['id'],
+                'title' => $request['username'],
+                'body' => '',
+                'meta' => [],
+                'createdAt' => $request['submittedAt'],
+                'dateLabel' => $request['dateLabel'],
+            ];
+        }
+
+        usort(
+            $queue,
+            static function (array $first, array $second): int {
+                $dateOrder = (new DateTimeImmutable($first['createdAt']))
+                    <=> (new DateTimeImmutable($second['createdAt']));
+
+                return $dateOrder ?: $first['id'] <=> $second['id'];
+            },
+        );
+
+        $auditActions = array_map(
+            fn (array $action): array => [
+                ...$action,
+                'actionLabel' => $this->translate(
+                    'moderation.audit_action_' . $action['action'],
+                ),
+                'entityLabel' => $this->translate(
+                    'moderation.audit_entity_' . $action['entityType'],
+                ),
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($action['createdAt']),
+                ),
+            ],
+            $this->audit->recentActions(),
+        );
+
         $this->render('moderation', [
             'pageTitle' => $this->translate('moderation.page_title'),
             'activePage' => 'moderation',
-            'pendingPlaces' => $pendingPlaces,
-            'pendingPosts' => $pendingPosts,
-            'pendingReports' => $pendingReports,
-            'pendingAuthorRequests' => $pendingAuthorRequests,
+            'moderationQueue' => $queue,
+            'auditActions' => $auditActions,
             'decisionNotice' => $noticeKey === null
                 ? null
                 : $this->translate($noticeKey),
@@ -173,6 +257,26 @@ final class ModerationController extends AppController
         $this->redirect('/moderation?author_decision=' . ($updated ? 'rejected' : 'already'));
     }
 
+    public function hidePublishedPost(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->hidePublishedPost(
+            $id,
+            $this->getAuthenticatedUserId(),
+        );
+        $this->redirect('/moderation?content_decision=' . ($updated ? 'hidden' : 'already'));
+    }
+
+    public function hidePublishedComment(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->community->hidePublishedComment(
+            $id,
+            $this->getAuthenticatedUserId(),
+        );
+        $this->redirect('/moderation?content_decision=' . ($updated ? 'hidden' : 'already'));
+    }
+
     private function ensureModeratorPost(): void
     {
         $this->requireModerator();
@@ -220,6 +324,15 @@ final class ModerationController extends AppController
                 'approved' => 'moderation.author_approved_notice',
                 'rejected' => 'moderation.author_rejected_notice',
                 'already' => 'moderation.author_already_decided',
+                default => null,
+            };
+        }
+
+        $contentDecision = $_GET['content_decision'] ?? null;
+        if (is_string($contentDecision)) {
+            return match ($contentDecision) {
+                'hidden' => 'moderation.content_hidden_notice',
+                'already' => 'moderation.content_already_hidden',
                 default => null,
             };
         }

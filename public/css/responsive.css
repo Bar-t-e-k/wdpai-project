@@ -55,6 +55,20 @@
   flex-direction: column;
 }
 
+.community-heading__actions {
+  align-items: stretch;
+}
+
+.moderation-audit-list li {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moderation-audit-list time {
+  grid-column: auto;
+  grid-row: auto;
+  text-align: left;
+}
+
 .community-search {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -188,6 +202,20 @@
   .community-heading {
     align-items: flex-end;
     flex-direction: row;
+  }
+
+  .community-heading__actions {
+    justify-content: flex-end;
+  }
+
+  .moderation-audit-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .moderation-audit-list time {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    text-align: right;
   }
 
   .community-search {
