@@ -117,6 +117,7 @@ $routing = new Routing();
 
 $routing->get('/', $homeControllerFactory, 'index');
 $routing->get('/about', $defaultControllerFactory, 'about');
+$routing->get('/privacy', $defaultControllerFactory, 'privacy');
 $routing->get('/places', $placeControllerFactory, 'list');
 $routing->get('/community', $communityControllerFactory, 'index');
 $routing->get('/community/new', $communityControllerFactory, 'newPost');

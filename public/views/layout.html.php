@@ -27,6 +27,7 @@
 </script>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/cookie-notice.css">
     <?php foreach ($stylesheets ?? [] as $stylesheet): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($stylesheet, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
@@ -40,6 +41,7 @@
     <?php endforeach; ?>
     <script src="/js/theme.js" defer></script>
     <script src="/js/navigation.js" defer></script>
+    <script src="/js/cookie-notice.js" defer></script>
     <?php foreach ($externalScripts ?? [] as $script): ?>
         <script
             src="<?= htmlspecialchars($script['src'], ENT_QUOTES, 'UTF-8') ?>"
@@ -73,9 +75,34 @@
     <footer class="app-footer">
         <div class="page app-footer__inner">
             <p>&copy; 2026 Radar Ciszy — <?= htmlspecialchars($t('footer.tagline'), ENT_QUOTES, 'UTF-8') ?></p>
-            <p><?= htmlspecialchars($t('footer.standard'), ENT_QUOTES, 'UTF-8') ?></p>
+            <p>
+                <?= htmlspecialchars($t('footer.standard'), ENT_QUOTES, 'UTF-8') ?>
+                · <a href="/privacy"><?= htmlspecialchars($t('footer.privacy'), ENT_QUOTES, 'UTF-8') ?></a>
+            </p>
         </div>
     </footer>
     </div>
+    <aside
+        class="cookie-notice"
+        id="cookie-notice"
+        aria-labelledby="cookie-notice-heading"
+        data-storage-error="<?= htmlspecialchars($t('cookies.storage_error'), ENT_QUOTES, 'UTF-8') ?>"
+    >
+        <div>
+            <h2 id="cookie-notice-heading"><?= htmlspecialchars($t('cookies.heading'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p><?= htmlspecialchars($t('cookies.message'), ENT_QUOTES, 'UTF-8') ?></p>
+        </div>
+        <div class="cookie-notice__actions">
+            <a href="/privacy"><?= htmlspecialchars($t('cookies.policy_link'), ENT_QUOTES, 'UTF-8') ?></a>
+            <button type="button" class="btn-primary" id="cookie-notice-dismiss"><?= htmlspecialchars($t('cookies.dismiss'), ENT_QUOTES, 'UTF-8') ?></button>
+        </div>
+    </aside>
+    <p
+        class="cookie-notice__status"
+        id="cookie-notice-status"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></p>
 </body>
 </html>

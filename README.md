@@ -16,6 +16,7 @@ structure.
 | Community and moderation | Read public forum posts and knowledge-base articles; signed-in users can post, comment, report comments, and apply to become a knowledge author. |
 | Request protection | Protect form submissions with session-based CSRF tokens. |
 | Live sound meter | Measure an approximate dBFS audio signal locally in a compatible browser; microphone access is requested only after the user starts listening. |
+| Privacy notice | Provide a bilingual mock privacy page and an informational, dismissible cookie/storage notice. |
 
 ### Live sound meter
 
@@ -26,6 +27,28 @@ sensitivity and device processing vary, so this reading is not comparable to
 the dB values submitted for places and is never copied into the place form.
 Audio is analyzed in the browser only; the application does not record, store,
 or upload it. Microphone access requires HTTPS, except on `localhost`.
+
+### Privacy notice and data retention
+
+The public `/privacy` page and cookie notice contain **demonstration data only**.
+The sample controller identity and `privacy@example.invalid` address are not
+real contact details; replace them, confirm the applicable legal requirements,
+and verify hosting/mail-provider details before using the app with real users.
+The banner is informational, not a marketing-consent mechanism. It reports the
+PHP session cookie and browser `localStorage` values used for theme and banner
+dismissal. The app does not implement analytics or advertising cookies.
+
+The `retention-cleanup` Compose service starts the cleanup script immediately
+and repeats it every 15 minutes. It deletes expired login-attempt rows,
+rejected places/posts/author requests and reviewed reports after 12 months,
+and moderation audit entries after 24 months. It retains comments/posts while
+linked reports remain in retention and does not automatically delete accounts,
+pending content, or approved content. The first run may permanently remove
+records that already exceed these periods. Review the mock policy and database
+backup before deploying this service against a database containing real data.
+Inspect its counts and errors with `docker compose logs retention-cleanup`.
+Application/server and external-provider logs are outside this cleanup job and
+retain according to their deployment configuration.
 
 ## Technology
 
@@ -192,6 +215,12 @@ recent decisions with moderator, action, target type, and target ID.
 The new audit log records decisions made after migration 09; it does not
 backfill earlier decisions from the existing per-record review fields.
 
+The retention cleanup uses the existing schemas and requires migrations 04,
+06, 07, 08, and 09. Existing database volumes are not migrated automatically;
+apply any missing prerequisite migrations before starting the cleanup service.
+The service runs a transaction and reports deleted row counts, but it does not
+provide a restore mechanism.
+
 The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
 opens Google Maps; its provider may process the destination and current location.
 
@@ -233,6 +262,7 @@ remains disabled.
 | --- | --- | --- |
 | `/` | Public | Home page |
 | `/about` | Public | About the project |
+| `/privacy` | Public | Mock privacy and cookie notice |
 | `/places` | Public | Browse and filter places |
 | `/places/{id}` | Public | View place details |
 | `/places/add` | Signed-in users | Submit a place |
@@ -267,6 +297,7 @@ submissions and other stored content are not automatically translated.
 ```text
 .
 ├── docker/
+│   ├── cleanup-retained-data.php  # Scheduled data-retention cleanup entry point
 │   ├── db/                 # Database initialization scripts
 │   ├── nginx/              # Nginx image and configuration
 │   └── php/                # PHP-FPM image

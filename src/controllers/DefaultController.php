@@ -22,6 +22,14 @@ final class DefaultController extends AppController
             ]);
         }
 
+        public function privacy(): void
+        {
+            $this->render('privacy', [
+                'pageTitle' => $this->translate('privacy.page_title'),
+                'activePage' => 'privacy',
+            ]);
+        }
+
 
     public function notFound(): void
 
