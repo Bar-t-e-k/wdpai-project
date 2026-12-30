@@ -1,0 +1,61 @@
+.explore-map {
+    min-height: 28rem;
+    height: min(68vh, 48rem);
+    width: 100%;
+    background: var(--surface-muted, #e8edf0);
+    border-radius: 0.75rem;
+    z-index: 0;
+}
+
+.place-picker-map {
+    min-height: 24rem;
+    height: 24rem;
+}
+
+.place-coordinates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.explore-map--empty,
+.explore-map--unavailable {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.explore-map__message {
+    position: relative;
+    z-index: 1000;
+    max-width: 32rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--surface, #fff);
+    color: var(--text-primary, #17212b);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 12%);
+}
+
+.place-card__unavailable {
+    color: var(--text-secondary, #53616d);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 48rem) {
+    .explore-map {
+        min-height: 22rem;
+        height: 55vh;
+    }
+
+    .place-picker-map {
+        min-height: 22rem;
+        height: 22rem;
+    }
+
+    .place-coordinates {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}

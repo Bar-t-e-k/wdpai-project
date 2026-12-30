@@ -11,6 +11,7 @@
 .community-feed__header,
 .community-post header,
 .community-post footer,
+.community-comment header,
 .moderation-section-heading,
 .moderation-item header,
 .moderation-sidebar section header {
@@ -54,6 +55,20 @@
   flex-direction: column;
 }
 
+.community-heading__actions {
+  align-items: stretch;
+}
+
+.moderation-audit-list li {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moderation-audit-list time {
+  grid-column: auto;
+  grid-row: auto;
+  text-align: left;
+}
+
 .community-search {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -86,6 +101,10 @@
 }
 
 .moderation-metrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.moderation-place-details {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -185,6 +204,20 @@
     flex-direction: row;
   }
 
+  .community-heading__actions {
+    justify-content: flex-end;
+  }
+
+  .moderation-audit-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .moderation-audit-list time {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    text-align: right;
+  }
+
   .community-search {
     grid-template-columns: auto minmax(12rem, 1fr) auto;
   }
@@ -205,6 +238,10 @@
 
   .moderation-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moderation-place-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .moderation-layout {
@@ -244,7 +281,7 @@
   }
 
   .community-layout {
-    grid-template-columns: 14rem minmax(0, 1fr) 18rem;
+    grid-template-columns: 14rem minmax(0, 1fr);
   }
 
   .community-knowledge {

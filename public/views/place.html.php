@@ -13,7 +13,13 @@
         </div>
         <div class="place-detail-actions">
             <a class="btn-secondary" href="/places"><?= htmlspecialchars($t('place.back'), ENT_QUOTES, 'UTF-8') ?></a>
-            <button class="btn-primary" type="button"><?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?></button>
+            <?php if ($navigationUrl !== null): ?>
+                <a class="btn-primary" href="<?= htmlspecialchars($navigationUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
+                    <?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?>
+                </a>
+            <?php else: ?>
+                <span class="place-detail-note"><?= htmlspecialchars($t('home.no_coordinates'), ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
         </div>
     </header>
 
@@ -47,6 +53,13 @@
                     </div>
                 </dl>
             </section>
+
+            <?php if ($placeDescription !== ''): ?>
+                <section class="place-detail-card" aria-labelledby="place-description-heading">
+                    <h2 id="place-description-heading"><?= htmlspecialchars($t('place.description'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= nl2br(htmlspecialchars($placeDescription, ENT_QUOTES, 'UTF-8')) ?></p>
+                </section>
+            <?php endif; ?>
 
             <section class="place-detail-card" aria-labelledby="noise-chart-heading">
                 <div class="place-detail-card__heading">
@@ -103,15 +116,19 @@
                         <h2 id="reviews-heading"><?= htmlspecialchars($t('place.reviews'), ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
                 </div>
-                <article class="place-review">
-                    <header>
-                        <h3><?= htmlspecialchars($placeReview['author'], ENT_QUOTES, 'UTF-8') ?></h3>
-                        <time datetime="<?= htmlspecialchars($placeReview['datetime'], ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($placeReview['date'], ENT_QUOTES, 'UTF-8') ?>
-                        </time>
-                    </header>
-                    <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
-                </article>
+                <?php if ($placeReview['text'] !== ''): ?>
+                    <article class="place-review">
+                        <header>
+                            <h3><?= htmlspecialchars($placeReview['author'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <time datetime="<?= htmlspecialchars($placeReview['datetime'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($placeReview['date'], ENT_QUOTES, 'UTF-8') ?>
+                            </time>
+                        </header>
+                        <p><?= htmlspecialchars($placeReview['text'], ENT_QUOTES, 'UTF-8') ?></p>
+                    </article>
+                <?php else: ?>
+                    <p class="place-detail-note"><?= htmlspecialchars($t('place.no_reviews'), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
             </section>
         </section>
 

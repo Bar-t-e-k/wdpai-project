@@ -61,6 +61,8 @@
 }
 
 .system-pulse__action {
+  display: inline-flex;
+  align-items: center;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-brand);
@@ -69,6 +71,7 @@
   font-weight: 700;
   padding: 0.45rem 0.75rem;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .place-card__meta,

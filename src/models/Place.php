@@ -24,6 +24,13 @@ final readonly class Place
         private string $quietHours = 'Do weryfikacji',
         private array $noiseHistory = [],
         private ?PlaceReview $review = null,
+        private ?float $latitude = null,
+        private ?float $longitude = null,
+        private string $description = '',
+        private string $submissionStatus = 'approved',
+        private ?int $submittedBy = null,
+        private ?int $reviewedBy = null,
+        private ?string $reviewedAt = null,
     ) {
     }
 
@@ -96,5 +103,40 @@ final readonly class Place
     public function getReview(): ?PlaceReview
     {
         return $this->review;
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function getSubmissionStatus(): string
+    {
+        return $this->submissionStatus;
+    }
+
+    public function getSubmittedBy(): ?int
+    {
+        return $this->submittedBy;
+    }
+
+    public function getReviewedBy(): ?int
+    {
+        return $this->reviewedBy;
+    }
+
+    public function getReviewedAt(): ?string
+    {
+        return $this->reviewedAt;
     }
 }

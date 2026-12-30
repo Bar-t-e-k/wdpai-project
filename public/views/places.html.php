@@ -26,6 +26,7 @@
                 <option value="park" <?= $category === 'park' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.park'), ENT_QUOTES, 'UTF-8') ?></option>
                 <option value="cafe" <?= $category === 'cafe' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.cafe'), ENT_QUOTES, 'UTF-8') ?></option>
                 <option value="library" <?= $category === 'library' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.library'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="other" <?= $category === 'other' ? 'selected' : '' ?>><?= htmlspecialchars($t('category.other'), ENT_QUOTES, 'UTF-8') ?></option>
             </select>
         </label>
 
@@ -64,7 +65,10 @@
             </div>
         </header>
 
-        <div class="places-layout">
+        <form class="places-layout" action="/places" method="GET">
+            <input type="hidden" name="search" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="category" value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="max_noise" value="<?= (int)$maxNoise ?>">
             <div class="places-list">
                 <?php foreach ($placesList as $place): ?>
                     <article class="place-result">
@@ -92,7 +96,12 @@
 
                         <footer class="place-result__footer">
                             <label>
-                                <input type="checkbox" name="compare_place[]" value="<?= (int)$place['id'] ?>">
+                                <input
+                                    type="checkbox"
+                                    name="compare[]"
+                                    value="<?= (int)$place['id'] ?>"
+                                    <?= in_array((int)$place['id'], $selectedComparisonIds, true) ? 'checked' : '' ?>
+                                >
                                 <?= htmlspecialchars($t('places.add_to_compare'), ENT_QUOTES, 'UTF-8') ?>
                             </label>
                             <a href="/places/<?= (int)$place['id'] ?>"><?= htmlspecialchars($t('places.view_details'), ENT_QUOTES, 'UTF-8') ?></a>
@@ -108,10 +117,71 @@
             <aside class="places-compare" aria-label="<?= htmlspecialchars($t('places.comparison'), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="places-compare__heading">
                     <h2><?= htmlspecialchars($t('places.comparison'), ENT_QUOTES, 'UTF-8') ?></h2>
-                    <span><?= htmlspecialchars($t('places.place_count', ['count' => 0]), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span><?= htmlspecialchars($t('places.place_count', ['count' => count($comparisonPlaces)]), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
-                <p><?= htmlspecialchars($t('places.compare_help'), ENT_QUOTES, 'UTF-8') ?></p>
+                <button class="btn-primary" type="submit"><?= htmlspecialchars($t('places.compare_submit'), ENT_QUOTES, 'UTF-8') ?></button>
+                <?php if (count($comparisonPlaces) < 2): ?>
+                    <p><?= htmlspecialchars($t('places.compare_help'), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php else: ?>
+                    <div class="places-compare__table-wrap">
+                        <table class="places-compare__table">
+                            <caption><?= htmlspecialchars($t('places.comparison'), ENT_QUOTES, 'UTF-8') ?></caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col"><?= htmlspecialchars($t('places.metric'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <th scope="col"><?= htmlspecialchars($place->getName(), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php endforeach; ?>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('places.noise'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= (int)$place->getNoiseDb() ?> dB</td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('places.category'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($t('category.' . $place->getCategoryKey()), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('places.light'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getLight(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('places.crowd'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getCrowd(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('places.location'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getLocation(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ul class="places-compare__map-links">
+                        <?php foreach ($comparisonPlaces as $place): ?>
+                            <?php if ($place->getLatitude() !== null && $place->getLongitude() !== null): ?>
+                                <li>
+                                    <a href="/?place_id=<?= (int)$place->getId() ?>">
+                                        <?= htmlspecialchars($t('places.open_on_map', ['name' => $place->getName()]), ENT_QUOTES, 'UTF-8') ?>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </aside>
         </div>
+        </form>
     </section>
 </div>

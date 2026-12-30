@@ -13,8 +13,42 @@ structure.
 | Accounts | Register, sign in, and submit places; passwords are stored as hashes. |
 | Login protection | Limit sign-in attempts to five per remote IP in a rolling 15-minute window. |
 | Languages | Switch the interface between Polish and English; the selection is stored in the session. |
-| Community and moderation | Browse the public community page and access moderation with an authorized role. |
+| Community and moderation | Read public forum posts and knowledge-base articles; signed-in users can post, comment, report comments, and apply to become a knowledge author. |
 | Request protection | Protect form submissions with session-based CSRF tokens. |
+| Live sound meter | Measure an approximate dBFS audio signal locally in a compatible browser; microphone access is requested only after the user starts listening. |
+| Privacy notice | Provide a bilingual mock privacy page and an informational, dismissible cookie/storage notice. |
+
+### Live sound meter
+
+The microphone meter uses the browser's MediaDevices and Web Audio APIs; it
+does not require an API key or an additional service. It reports an approximate
+dBFS signal level, not calibrated sound pressure in dB SPL. Microphone
+sensitivity and device processing vary, so this reading is not comparable to
+the dB values submitted for places and is never copied into the place form.
+Audio is analyzed in the browser only; the application does not record, store,
+or upload it. Microphone access requires HTTPS, except on `localhost`.
+
+### Privacy notice and data retention
+
+The public `/privacy` page and cookie notice contain **demonstration data only**.
+The sample controller identity and `privacy@example.invalid` address are not
+real contact details; replace them, confirm the applicable legal requirements,
+and verify hosting/mail-provider details before using the app with real users.
+The banner is informational, not a marketing-consent mechanism. It reports the
+PHP session cookie and browser `localStorage` values used for theme and banner
+dismissal. The app does not implement analytics or advertising cookies.
+
+The `retention-cleanup` Compose service starts the cleanup script immediately
+and repeats it every 15 minutes. It deletes expired login-attempt rows,
+rejected places/posts/author requests and reviewed reports after 12 months,
+and moderation audit entries after 24 months. It retains comments/posts while
+linked reports remain in retention and does not automatically delete accounts,
+pending content, or approved content. The first run may permanently remove
+records that already exceed these periods. Review the mock policy and database
+backup before deploying this service against a database containing real data.
+Inspect its counts and errors with `docker compose logs retention-cleanup`.
+Application/server and external-provider logs are outside this cleanup job and
+retain according to their deployment configuration.
 
 ## Technology
 
@@ -83,8 +117,8 @@ Docker network.
 On an empty PostgreSQL volume, the database container runs the SQL files in
 `docker/db/` during initialization:
 
-- `01-create-places.sql` creates places, measurements, and reviews, then inserts
-  sample places.
+- `01-create-places.sql` creates places, measurements, and reviews. It does not
+  insert example places.
 - `02-create-users.sql` creates the users table and a case-insensitive unique
   index for email addresses.
 - `03-normalize-user-email.sql` safely migrates existing user tables to the same
@@ -92,6 +126,20 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
   differing only by case already exist.
 - `04-create-login-attempts.sql` creates the table and indexes used by the
   persistent login-attempt limiter.
+- `05-remove-demo-places-add-coordinates.sql` removes only the three known
+  sample rows from an existing places table and adds validated optional
+  coordinates for map locations.
+- `06-place-submissions.sql` adds place descriptions and the pending/approved/
+  rejected workflow, preserving existing places as approved.
+- `07-create-community.sql` creates localized forum categories, posts,
+  comments, and comment reports. It requires the `users` table from migration
+  02; new posts are pending moderation by default.
+- `08-create-knowledge-base.sql` adds the separate approved-author permission,
+  author applications, localized knowledge categories, and published articles.
+  It requires the `users` table from migration 02.
+- `09-moderation-audit.sql` enables hidden forum-post status and creates the
+  moderator action history. It requires the users, forum, and knowledge-base
+  tables from migrations 02, 07, and 08.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -113,6 +161,82 @@ To add the login-attempt table to an already initialized database volume, run:
 docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/04-create-login-attempts.sql'
 ```
 
+To remove the old sample places and add map coordinates to an existing database
+volume, run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/05-remove-demo-places-add-coordinates.sql'
+```
+
+After migration 05, add the place submission workflow to an existing volume.
+The users table from migration 02 must exist first because submitters and
+moderators are linked to it:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/06-place-submissions.sql'
+```
+
+New places remain private until a moderator or admin approves them. Rejections
+are retained with the reviewer and decision time; they are not publicly listed.
+
+To add the forum and its moderation queues to an existing database volume,
+ensure migration 02 has created `users`, then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/07-create-community.sql'
+```
+
+The migration seeds the four forum categories but no example posts. Forum posts
+remain private until approved. Comments on published posts are visible
+immediately; signed-in users can report them for moderator review.
+
+To add the knowledge base and author-application workflow to an existing
+database volume, ensure migration 02 has created `users`, then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/08-create-knowledge-base.sql'
+```
+
+The migration seeds article categories but no example articles. Author
+applications are reviewed by a moderator or admin; only approved authors can
+publish, and their articles are public immediately after saving.
+
+To enable unified moderation and its audit history on an existing volume,
+apply the prior schema migrations first (including 07 and 08), then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/09-moderation-audit.sql'
+```
+
+Moderators can hide already published forum posts and comments without deleting
+them; pending comment reports for hidden content are resolved as part of the
+action. The moderation page shows a unified pending queue and the 50 most
+recent decisions with moderator, action, target type, and target ID.
+The new audit log records decisions made after migration 09; it does not
+backfill earlier decisions from the existing per-record review fields.
+
+The retention cleanup uses the existing schemas and requires migrations 04,
+06, 07, 08, and 09. Existing database volumes are not migrated automatically;
+apply any missing prerequisite migrations before starting the cleanup service.
+The service runs a transaction and reports deleted row counts, but it does not
+provide a restore mechanism.
+
+### Updating an existing local database
+
+Do not delete Docker volumes to apply these changes. Back up the local database,
+build the images, and start only `db` before applying any missing SQL migrations.
+Apply required migrations in numeric order and confirm each one has not already
+been applied; migration 05 removes three specifically identified sample places.
+Start the remaining services only after migrations 04, 06, 07, 08, and 09 are
+present, because the retention worker starts automatically when the database is
+healthy. There is no separate schema migration for the retention worker.
+
+On a new, empty volume, the database initialization scripts run automatically;
+`docker compose up --build -d` starts the full stack after initialization.
+
+The map uses Leaflet and OpenStreetMap tiles with visible attribution. Navigation
+opens Google Maps; its provider may process the destination and current location.
+
 The limiter allows five attempts per remote IP within 15 minutes and clears
 that IP's attempts after a successful login. Do not remove the table while the
 application is running.
@@ -130,10 +254,13 @@ If SMTP is unavailable, the account remains created and the failure is logged
 server-side; the browser receives the same generic registration response used
 for an already-registered address.
 
-Places and the community page are public. Adding a place requires a signed-in
-account. The moderation page requires the `moderator` or `admin` role. There
-are no built-in administrator credentials; assign elevated roles through the
-`users.role` column in the database.
+Places, published community posts, comments, and knowledge-base articles are
+public. Adding a place, creating a forum post, commenting, or reporting a
+comment requires a signed-in account. Forum posts are not public until
+approved. Knowledge articles can only be published by users whose separate
+author application was approved. Moderation requires the `moderator` or
+`admin` role. There are no built-in administrator credentials; assign elevated
+roles through the `users.role` column in the database.
 
 When HTTPS terminates at a reverse proxy, configure it to overwrite
 `X-Forwarded-Proto` with the original request scheme (`https` for HTTPS).
@@ -148,11 +275,27 @@ remains disabled.
 | --- | --- | --- |
 | `/` | Public | Home page |
 | `/about` | Public | About the project |
+| `/privacy` | Public | Mock privacy and cookie notice |
 | `/places` | Public | Browse and filter places |
 | `/places/{id}` | Public | View place details |
 | `/places/add` | Signed-in users | Submit a place |
 | `/community` | Public | Community page |
+| `/community/new` | Signed-in users | Open the new-post form |
+| `/community/posts` (POST) | Signed-in users | Submit a forum post for review |
+| `/community/posts/{id}` | Public | Read a published post and comments |
+| `/community/posts/{id}/comments` (POST) | Signed-in users | Add a comment |
+| `/community/posts/{id}/comments/{commentId}/report` (POST) | Signed-in users | Report a comment |
+| `/knowledge` | Public | Browse and search published articles |
+| `/knowledge/articles/{id}` | Public | Read a published article |
+| `/knowledge/author-request` | Signed-in users | Apply for author status |
+| `/knowledge/new` | Approved authors | Open the article form |
+| `/knowledge/articles` (POST) | Approved authors | Publish an article |
 | `/moderation` | Moderators and admins | Moderation page |
+| `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
+| `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
+| `/moderation/knowledge-author-requests/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on an author application |
+| `/moderation/posts/{id}/hide` (POST) | Moderators and admins | Hide a published forum post |
+| `/moderation/comments/{id}/hide` (POST) | Moderators and admins | Hide a comment without requiring a report |
 | `/register` | Signed-out users | Create an account |
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
@@ -167,6 +310,7 @@ submissions and other stored content are not automatically translated.
 ```text
 .
 ├── docker/
+│   ├── cleanup-retained-data.php  # Scheduled data-retention cleanup entry point
 │   ├── db/                 # Database initialization scripts
 │   ├── nginx/              # Nginx image and configuration
 │   └── php/                # PHP-FPM image
@@ -207,13 +351,23 @@ Fetch-based workflows.
 ## Data model
 
 The diagram reflects the tables created by the SQL initialization files.
-`login_attempts` is keyed by remote IP and has no user foreign key; reviews
-store an author string rather than a user relation.
+`login_attempts` is keyed by remote IP and has no user foreign key; place
+reviews store an author string rather than a user relation.
 
 ```mermaid
 erDiagram
   places ||--o{ place_measurements : records
   places ||--o{ place_reviews : has
+  community_categories ||--o{ community_posts : groups
+  users ||--o{ community_posts : authors
+  community_posts ||--o{ community_comments : has
+  users ||--o{ community_comments : authors
+  community_comments ||--o{ community_comment_reports : receives
+  users ||--o{ community_comment_reports : reports
+  users ||--o{ knowledge_author_requests : applies
+  users ||--o{ knowledge_author_requests : reviews
+  knowledge_categories ||--o{ knowledge_articles : groups
+  users ||--o{ knowledge_articles : authors
 
   places {
     BIGINT id PK
@@ -250,11 +404,68 @@ erDiagram
     VARCHAR password_hash
     VARCHAR full_name
     VARCHAR role
+    BOOLEAN is_knowledge_author
   }
   login_attempts {
     BIGINT id PK
     INET remote_address
     TIMESTAMPTZ attempted_at
+  }
+  community_categories {
+    BIGINT id PK
+    VARCHAR slug
+    VARCHAR label_pl
+    VARCHAR label_en
+    BOOLEAN is_active
+  }
+  community_posts {
+    BIGINT id PK
+    BIGINT category_id FK
+    BIGINT author_id FK
+    VARCHAR title
+    TEXT body
+    VARCHAR status
+    BIGINT reviewed_by FK
+    TIMESTAMPTZ reviewed_at
+  }
+  community_comments {
+    BIGINT id PK
+    BIGINT post_id FK
+    BIGINT author_id FK
+    TEXT body
+    BOOLEAN is_hidden
+    BIGINT hidden_by FK
+  }
+  community_comment_reports {
+    BIGINT id PK
+    BIGINT comment_id FK
+    BIGINT reporter_id FK
+    VARCHAR reason
+    VARCHAR status
+    BIGINT reviewed_by FK
+  }
+  knowledge_author_requests {
+    BIGINT id PK
+    BIGINT user_id FK
+    VARCHAR status
+    BIGINT reviewed_by FK
+    TIMESTAMPTZ reviewed_at
+  }
+  knowledge_categories {
+    BIGINT id PK
+    VARCHAR slug
+    VARCHAR label_pl
+    VARCHAR label_en
+    BOOLEAN is_active
+  }
+  knowledge_articles {
+    BIGINT id PK
+    BIGINT category_id FK
+    BIGINT author_id FK
+    VARCHAR title
+    VARCHAR summary
+    TEXT body
+    TIMESTAMPTZ published_at
   }
 ```
 
@@ -275,9 +486,18 @@ test, register an account, confirm that registration returns to the login
 page, try an incorrect password, sign in with the correct password, and sign
 out. Also check that missing or invalid CSRF tokens are rejected, signed-out
 users cannot add places or open moderation, regular users cannot open
-moderation, the community page remains public, and switching `lang` preserves
-the current route and filters. Check mobile navigation, the theme toggle, and
-the five-attempt login limit in a disposable local environment before release.
+moderation, the community remains readable while signed out, signed-out
+submissions are blocked, new posts remain hidden until approval, comments
+appear immediately, reports can be dismissed or hide comments, and switching
+`lang` preserves the current route and filters. Also submit an author
+application, verify that it remains pending until moderation, approve it, and
+confirm that the approved author can publish an article that appears publicly
+without entering the forum-post queue. Check mobile navigation, the theme
+toggle, and the five-attempt login limit in a disposable local environment
+before release. As a moderator, also verify that all four review item types
+appear together in the queue, that a published post and comment can be hidden
+without deleting their records, and that each new decision appears in the
+audit history.
 
 ## Development workflow
 
