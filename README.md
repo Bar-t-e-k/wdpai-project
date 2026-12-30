@@ -15,6 +15,17 @@ structure.
 | Languages | Switch the interface between Polish and English; the selection is stored in the session. |
 | Community and moderation | Read public forum posts and knowledge-base articles; signed-in users can post, comment, report comments, and apply to become a knowledge author. |
 | Request protection | Protect form submissions with session-based CSRF tokens. |
+| Live sound meter | Measure an approximate dBFS audio signal locally in a compatible browser; microphone access is requested only after the user starts listening. |
+
+### Live sound meter
+
+The microphone meter uses the browser's MediaDevices and Web Audio APIs; it
+does not require an API key or an additional service. It reports an approximate
+dBFS signal level, not calibrated sound pressure in dB SPL. Microphone
+sensitivity and device processing vary, so this reading is not comparable to
+the dB values submitted for places and is never copied into the place form.
+Audio is analyzed in the browser only; the application does not record, store,
+or upload it. Microphone access requires HTTPS, except on `localhost`.
 
 ## Technology
 

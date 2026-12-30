@@ -234,8 +234,8 @@ final class PlaceController extends AppController
                 'src' => 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
                 'integrity' => 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
             ]],
-            'scripts' => ['/js/place-picker.js'],
-            'stylesheets' => ['/css/map.css'],
+            'scripts' => ['/js/place-picker.js', '/js/decibel-meter.js'],
+            'stylesheets' => ['/css/map.css', '/css/decibel-meter.css'],
         ]);
     }
 
