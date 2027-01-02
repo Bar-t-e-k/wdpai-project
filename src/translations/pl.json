@@ -26,6 +26,8 @@
   "nav.menu": "Menu",
   "nav.moderation": "Moderacja",
   "nav.register_place": "+ Zarejestruj obiekt",
+  "nav.search_label": "Szukaj miejsc",
+  "nav.search_placeholder": "Szukaj miejsca lub dzielnicy",
   "nav.logout": "Wyloguj",
   "nav.login": "Zaloguj",
   "nav.register": "Rejestracja",

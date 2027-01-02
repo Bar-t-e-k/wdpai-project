@@ -5,6 +5,16 @@
             <span class="logo-title">Radar Ciszy</span>
         </a>
 
+        <form class="header-search" action="/places" method="GET" role="search">
+            <label class="visually-hidden" for="header-place-search"><?= htmlspecialchars($t('nav.search_label'), ENT_QUOTES, 'UTF-8') ?></label>
+            <input
+                type="search"
+                id="header-place-search"
+                name="search"
+                placeholder="<?= htmlspecialchars($t('nav.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
+            >
+        </form>
+
         <nav class="main-nav" aria-label="<?= htmlspecialchars($t('nav.main_aria'), ENT_QUOTES, 'UTF-8') ?>">
             <button
                 class="main-nav__toggle"

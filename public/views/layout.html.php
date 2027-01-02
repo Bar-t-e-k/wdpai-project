@@ -16,13 +16,9 @@
         }
 
         const hasSavedTheme = savedTheme === 'light' || savedTheme === 'dark';
-        const systemPrefersDark = window.matchMedia(
-            '(prefers-color-scheme: dark)'
-        ).matches;
-
         document.documentElement.dataset.theme = hasSavedTheme
             ? savedTheme
-            : (systemPrefersDark ? 'dark' : 'light');
+            : 'dark';
     })();
 </script>
 

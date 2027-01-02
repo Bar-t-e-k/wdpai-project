@@ -26,6 +26,8 @@
   "nav.menu": "Menu",
   "nav.moderation": "Moderation",
   "nav.register_place": "+ Register a place",
+  "nav.search_label": "Search places",
+  "nav.search_placeholder": "Search places or district",
   "nav.logout": "Log out",
   "nav.login": "Log in",
   "nav.register": "Sign up",
