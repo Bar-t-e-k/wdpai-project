@@ -174,6 +174,10 @@ final class ModerationController extends AppController
             },
         );
 
+        $pendingByType = array_count_values(array_column($queue, 'type'));
+        $pendingCommunityItems = ($pendingByType['post'] ?? 0)
+            + ($pendingByType['comment_report'] ?? 0)
+            + ($pendingByType['author_request'] ?? 0);
         $auditActions = array_map(
             fn (array $action): array => [
                 ...$action,
@@ -194,6 +198,24 @@ final class ModerationController extends AppController
             'pageTitle' => $this->translate('moderation.page_title'),
             'activePage' => 'moderation',
             'moderationQueue' => $queue,
+            'pendingMetrics' => [
+                [
+                    'label' => $this->translate('moderation.metric_pending_total'),
+                    'count' => count($queue),
+                ],
+                [
+                    'label' => $this->translate('moderation.metric_pending_places'),
+                    'count' => $pendingByType['place'] ?? 0,
+                ],
+                [
+                    'label' => $this->translate('moderation.metric_pending_photos'),
+                    'count' => $pendingByType['place_photo'] ?? 0,
+                ],
+                [
+                    'label' => $this->translate('moderation.metric_pending_community'),
+                    'count' => $pendingCommunityItems,
+                ],
+            ],
             'auditActions' => $auditActions,
             'decisionNotice' => $noticeKey === null
                 ? null

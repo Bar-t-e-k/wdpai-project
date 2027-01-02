@@ -370,6 +370,17 @@
   gap: 0.65rem;
 }
 
+.community-knowledge header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.community-knowledge__all {
+  font-size: 0.72rem;
+}
+
 .community-knowledge > a {
   display: grid;
   gap: 0.15rem;
@@ -394,6 +405,21 @@
 .community-knowledge > a small {
   color: var(--color-muted);
   font-size: 0.72rem;
+}
+
+.community-knowledge__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.community-knowledge > .community-knowledge__all {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  color: var(--color-brand);
+  font-weight: 700;
 }
 
 .community-stat {

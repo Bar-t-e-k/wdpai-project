@@ -285,8 +285,8 @@
     position: sticky;
   }
 
-  .community-layout {
-    grid-template-columns: 14rem minmax(0, 1fr);
+  .community-layout--forum {
+    grid-template-columns: 14rem minmax(0, 1fr) 17rem;
   }
 
   .community-knowledge {

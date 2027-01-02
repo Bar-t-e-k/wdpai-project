@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\User;
 use App\Repository\CommunityRepository;
+use App\Repository\KnowledgeRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
 
@@ -13,6 +14,7 @@ final class CommunityController extends AppController
 {
     public function __construct(
         private readonly CommunityRepository $community,
+        private readonly KnowledgeRepository $knowledge,
         Translator $translator,
     ) {
         parent::__construct($translator);
@@ -40,6 +42,24 @@ final class CommunityController extends AppController
         $notice = ($_GET['post_submitted'] ?? null) === '1'
             ? $this->translate('community.post_submitted_notice')
             : null;
+        $featuredArticles = array_slice(
+            $this->knowledge->publishedArticles(
+                '',
+                '',
+                $this->translator->locale(),
+            ),
+            0,
+            3,
+        );
+        $featuredKnowledge = array_map(
+            fn (array $article): array => [
+                ...$article,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($article['publishedAt']),
+                ),
+            ],
+            $featuredArticles,
+        );
 
         $this->render('community', [
             'pageTitle' => $this->translate('community.page_title'),
@@ -51,6 +71,7 @@ final class CommunityController extends AppController
             'allPostsCount' => $categoryCounts,
             'notice' => $notice,
             'isAuthenticated' => $this->isAuthenticated(),
+            'featuredKnowledge' => $featuredKnowledge,
         ]);
     }
 

@@ -91,6 +91,7 @@ $communityControllerFactory = static function () use ($database, $translator): C
 
     return new CommunityController(
         new CommunityRepository($connection, new ModerationAuditRepository($connection)),
+        new KnowledgeRepository($connection, new ModerationAuditRepository($connection)),
         $translator,
     );
 };

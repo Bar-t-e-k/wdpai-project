@@ -11,6 +11,15 @@
         <p class="form-notice" role="status"><?= htmlspecialchars($decisionNotice, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
 
+    <section class="moderation-metrics" aria-label="<?= htmlspecialchars($t('moderation.metrics_aria'), ENT_QUOTES, 'UTF-8') ?>">
+        <?php foreach ($pendingMetrics as $metric): ?>
+            <article>
+                <span><?= htmlspecialchars($metric['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                <strong><?= (int)$metric['count'] ?></strong>
+            </article>
+        <?php endforeach; ?>
+    </section>
+
     <section class="moderation-queue" aria-labelledby="moderation-queue-heading">
         <header class="moderation-section-heading">
             <div>

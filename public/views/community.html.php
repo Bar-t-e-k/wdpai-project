@@ -34,7 +34,7 @@
         <button class="btn-primary" type="submit"><?= htmlspecialchars($t('community.search_submit'), ENT_QUOTES, 'UTF-8') ?></button>
     </form>
 
-    <div class="community-layout">
+    <div class="community-layout community-layout--forum">
         <aside class="community-categories" aria-label="<?= htmlspecialchars($t('community.categories_aria'), ENT_QUOTES, 'UTF-8') ?>">
             <h2><?= htmlspecialchars($t('community.categories'), ENT_QUOTES, 'UTF-8') ?></h2>
             <nav>
@@ -90,5 +90,23 @@
                 <?php endforeach; ?>
             <?php endif; ?>
         </section>
+
+        <aside class="community-knowledge" aria-labelledby="community-knowledge-heading">
+            <header>
+                <h2 id="community-knowledge-heading"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></h2>
+            </header>
+            <?php if ($featuredKnowledge === []): ?>
+                <p class="community-knowledge__empty"><?= htmlspecialchars($t('community.knowledge_empty'), ENT_QUOTES, 'UTF-8') ?></p>
+            <?php else: ?>
+                <?php foreach ($featuredKnowledge as $article): ?>
+                    <a href="/knowledge/articles/<?= (int)$article['id'] ?>">
+                        <span><?= htmlspecialchars($article['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <strong><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></strong>
+                        <small><?= htmlspecialchars($t('community.author_label', ['name' => $article['author']]), ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($article['dateLabel'], ENT_QUOTES, 'UTF-8') ?></small>
+                    </a>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            <a class="community-knowledge__all" href="/knowledge"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
+        </aside>
     </div>
 </div>
