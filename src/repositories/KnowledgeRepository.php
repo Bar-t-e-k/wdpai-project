@@ -61,6 +61,7 @@ final class KnowledgeRepository
         string $search,
         string $category,
         string $locale,
+        ?int $limit = null,
     ): array {
         $conditions = ['knowledge_categories.is_active = TRUE'];
         $parameters = ['locale' => $locale];
@@ -76,8 +77,7 @@ final class KnowledgeRepository
             $parameters['search'] = $search;
         }
 
-        $statement = $this->database->prepare(
-            'SELECT knowledge_articles.id,
+        $query = 'SELECT knowledge_articles.id,
                     knowledge_articles.title,
                     knowledge_articles.summary,
                     knowledge_articles.published_at,
@@ -94,9 +94,25 @@ final class KnowledgeRepository
              INNER JOIN knowledge_categories
                  ON knowledge_categories.id = knowledge_articles.category_id
              WHERE ' . implode(' AND ', $conditions) . '
-             ORDER BY knowledge_articles.published_at DESC, knowledge_articles.id DESC'
-        );
-        $statement->execute($parameters);
+             ORDER BY knowledge_articles.published_at DESC, knowledge_articles.id DESC';
+        if ($limit !== null) {
+            $query .= ' LIMIT :limit';
+        }
+
+        $statement = $this->database->prepare($query);
+        if ($limit === null) {
+            $statement->execute($parameters);
+        } else {
+            foreach ($parameters as $name => $value) {
+                $statement->bindValue($name, $value, PDO::PARAM_STR);
+            }
+            $statement->bindValue(
+                'limit',
+                max(1, min($limit, 100)),
+                PDO::PARAM_INT,
+            );
+            $statement->execute();
+        }
 
         return array_map(
             static fn (array $row): array => [

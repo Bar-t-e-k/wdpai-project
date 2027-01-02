@@ -1,6 +1,6 @@
 const navigationToggle = document.querySelector('.main-nav__toggle');
 const navigationList = document.querySelector('#main-nav-list');
-const desktopNavigation = window.matchMedia('(min-width: 64rem)');
+const desktopNavigation = window.matchMedia('(min-width: 70rem)');
 
 if (navigationToggle && navigationList) {
     function setMenuOpen(isOpen) {

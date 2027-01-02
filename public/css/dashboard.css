@@ -19,59 +19,13 @@
   position: relative;
   overflow: hidden;
   padding: var(--space-1);
+  box-shadow: var(--shadow-soft);
 }
 
-.system-pulse {
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 0.78rem;
-}
-
-.system-pulse__status,
-.system-pulse__metrics,
 .place-card__head,
 .place-card__footer {
   display: flex;
   align-items: center;
-}
-
-.system-pulse__status,
-.system-pulse__metrics {
-  gap: 0.75rem;
-}
-
-.system-pulse__status span:last-child,
-.system-pulse__metrics span {
-  color: var(--color-muted);
-}
-
-.pulse-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-brand);
-  box-shadow: 0 0 0 0.25rem var(--color-brand-subtle);
-}
-
-.system-pulse__action {
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-  font: inherit;
-  font-weight: 700;
-  padding: 0.45rem 0.75rem;
-  cursor: pointer;
-  text-decoration: none;
 }
 
 .place-card__meta,
@@ -143,6 +97,17 @@
   border-color: var(--color-brand-border);
 }
 
+.place-card__photo {
+  display: block;
+  width: calc(100% + 2 * var(--space-2));
+  max-height: 13rem;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) var(--space-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-background);
+  object-fit: cover;
+}
+
 .place-card__head {
   justify-content: space-between;
   gap: var(--space-1);
@@ -152,6 +117,7 @@
 .place-card__head small {
   color: var(--color-muted);
   font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .place-card h3 {
@@ -185,6 +151,7 @@
 .place-card__metrics dd {
   margin: 0.15rem 0 0;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .place-card__footer {

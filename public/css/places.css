@@ -4,6 +4,143 @@
   padding-block: var(--space-4);
 }
 
+.place-submission-form__photos {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.place-submission-form__photos label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.place-submission-form__photos small {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.place-submission-form__submit {
+  min-width: 13rem;
+  min-height: 3rem;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.my-places-page {
+  width: min(100% - 2rem, 90rem);
+  margin-inline: auto;
+  padding-block: var(--space-4);
+}
+
+.my-places-intro {
+  margin: 0.5rem 0 0;
+  color: var(--color-muted);
+}
+
+.my-places-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.my-places-empty,
+.my-place-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  padding: var(--space-2);
+}
+
+.my-places-empty {
+  text-align: center;
+}
+
+.my-places-empty p,
+.my-place-card__location,
+.my-place-card__hint,
+.my-place-card time {
+  color: var(--color-muted);
+}
+
+.my-place-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.my-place-card__photo {
+  width: 100%;
+  max-height: 15rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  object-fit: cover;
+}
+
+.my-place-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.my-place-card__heading h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+}
+
+.my-place-card__category {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.my-place-status {
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.my-place-status--approved {
+  color: var(--color-brand);
+  background: var(--color-brand-subtle);
+}
+
+.my-place-status--pending {
+  color: var(--color-warning);
+}
+
+.my-place-status--rejected {
+  color: var(--color-danger);
+}
+
+.my-place-card__location {
+  margin: 0.35rem 0;
+}
+
+.my-place-card__noise {
+  margin: 0.75rem 0;
+}
+
+.my-place-card__noise span {
+  margin-left: 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.my-place-card__hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+
+.my-place-card time {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+}
+
 .places-heading,
 .places-results__header,
 .places-layout,
@@ -34,11 +171,11 @@
 
 .places-search {
   display: grid;
-  grid-template-columns: minmax(18rem, 1.5fr) minmax(12rem, 0.7fr) minmax(14rem, 0.9fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
-  gap: var(--space-2);
+  gap: 1.1rem;
   margin-bottom: var(--space-3);
-  padding: var(--space-2);
+  padding: clamp(1rem, 2vw, 1.4rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -50,6 +187,7 @@
   color: var(--color-text);
   font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .places-search input[type="search"],
@@ -80,6 +218,7 @@
   min-width: 3.5rem;
   color: var(--color-brand);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .places-search__submit {
@@ -96,7 +235,7 @@
 
 .places-results__header h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
 }
 
 .places-results__header p {
@@ -142,6 +281,17 @@
   padding: var(--space-2);
 }
 
+.place-result__photo {
+  display: block;
+  width: 100%;
+  max-height: 12rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  object-fit: cover;
+  margin-bottom: var(--space-2);
+}
+
 .place-result__head,
 .place-result__footer,
 .places-compare__heading {
@@ -156,7 +306,7 @@
 
 .place-result h3 {
   margin: 0.75rem 0 0.25rem;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
 }
 
 .place-result p {
@@ -186,6 +336,7 @@
 .place-result__metrics dd {
   margin: 0.15rem 0 0;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .place-result__footer {
@@ -210,6 +361,10 @@
   border-radius: var(--radius);
   background: var(--color-surface);
   padding: var(--space-2);
+}
+
+.places-compare > .btn-primary {
+  min-height: 2.75rem;
 }
 
 .places-compare h2 {

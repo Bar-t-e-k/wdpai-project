@@ -140,6 +140,13 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `09-moderation-audit.sql` enables hidden forum-post status and creates the
   moderator action history. It requires the users, forum, and knowledge-base
   tables from migrations 02, 07, and 08.
+- `10-place-photos.sql` creates the place-photo metadata and moderation table.
+  Existing database volumes need this schema applied separately; initialization
+  scripts run automatically only on an empty volume.
+- `11-community-reports-and-role-audit.sql` creates moderated noise-incident
+  reports and extends the moderation audit for report decisions and user-role
+  changes. It requires the users and moderation audit tables from migrations 02
+  and 09.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -215,8 +222,19 @@ recent decisions with moderator, action, target type, and target ID.
 The new audit log records decisions made after migration 09; it does not
 backfill earlier decisions from the existing per-record review fields.
 
+To add noise-incident reporting and audited role management to an existing
+database volume, ensure migrations 02 and 09 are present, then run:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/11-community-reports-and-role-audit.sql'
+```
+
+Incident reports are private until approved by a moderator or admin. Only an
+administrator can change user roles; changes are audited, self-role changes are
+blocked, and the final administrator cannot be demoted.
+
 The retention cleanup uses the existing schemas and requires migrations 04,
-06, 07, 08, and 09. Existing database volumes are not migrated automatically;
+06, 07, 08, 09, and 11. Existing database volumes are not migrated automatically;
 apply any missing prerequisite migrations before starting the cleanup service.
 The service runs a transaction and reports deleted row counts, but it does not
 provide a restore mechanism.
@@ -227,9 +245,10 @@ Do not delete Docker volumes to apply these changes. Back up the local database,
 build the images, and start only `db` before applying any missing SQL migrations.
 Apply required migrations in numeric order and confirm each one has not already
 been applied; migration 05 removes three specifically identified sample places.
-Start the remaining services only after migrations 04, 06, 07, 08, and 09 are
-present, because the retention worker starts automatically when the database is
-healthy. There is no separate schema migration for the retention worker.
+Start the remaining services only after migrations 04, 06, 07, 08, 09, 10, and
+11 are present, because the retention worker starts automatically when the
+database is healthy. There is no separate schema migration for the retention
+worker.
 
 On a new, empty volume, the database initialization scripts run automatically;
 `docker compose up --build -d` starts the full stack after initialization.
@@ -256,11 +275,12 @@ for an already-registered address.
 
 Places, published community posts, comments, and knowledge-base articles are
 public. Adding a place, creating a forum post, commenting, or reporting a
-comment requires a signed-in account. Forum posts are not public until
-approved. Knowledge articles can only be published by users whose separate
-author application was approved. Moderation requires the `moderator` or
-`admin` role. There are no built-in administrator credentials; assign elevated
-roles through the `users.role` column in the database.
+comment or noise incident requires a signed-in account. Forum posts and noise
+reports are not public until approved. Knowledge articles can only be published
+by users whose separate author application was approved. Moderation requires
+the `moderator` or `admin` role. There are no built-in administrator
+credentials; an initial admin role must be assigned through the `users.role`
+column before the in-app user-role manager can be used.
 
 When HTTPS terminates at a reverse proxy, configure it to overwrite
 `X-Forwarded-Proto` with the original request scheme (`https` for HTTPS).
@@ -276,26 +296,33 @@ remains disabled.
 | `/` | Public | Home page |
 | `/about` | Public | About the project |
 | `/privacy` | Public | Mock privacy and cookie notice |
-| `/places` | Public | Browse and filter places |
+| `/places` | Public | Search, filter, sort, and compare places |
+| `/places/mine` | Signed-in users | View own place submissions and their review status |
 | `/places/{id}` | Public | View place details |
 | `/places/add` | Signed-in users | Submit a place |
+| `/places/{id}/photos` (POST) | Signed-in users | Upload up to five JPG/PNG/WebP photos (1.5 MB each); place owners publish immediately, community uploads require review |
 | `/community` | Public | Community page |
 | `/community/new` | Signed-in users | Open the new-post form |
 | `/community/posts` (POST) | Signed-in users | Submit a forum post for review |
 | `/community/posts/{id}` | Public | Read a published post and comments |
 | `/community/posts/{id}/comments` (POST) | Signed-in users | Add a comment |
 | `/community/posts/{id}/comments/{commentId}/report` (POST) | Signed-in users | Report a comment |
+| `/community/reports/new` | Signed-in users | Open the noise-incident report form |
+| `/community/reports` (POST) | Signed-in users | Submit a private report for moderation |
 | `/knowledge` | Public | Browse and search published articles |
 | `/knowledge/articles/{id}` | Public | Read a published article |
 | `/knowledge/author-request` | Signed-in users | Apply for author status |
 | `/knowledge/new` | Approved authors | Open the article form |
 | `/knowledge/articles` (POST) | Approved authors | Publish an article |
 | `/moderation` | Moderators and admins | Moderation page |
+| `/moderation/place-photos/{id}/approve` or `/reject` (POST) | Moderators and admins | Review community-submitted place photos |
 | `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
 | `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
+| `/moderation/incident-reports/{id}/approve` or `/reject` (POST) | Moderators and admins | Review a noise-incident report |
 | `/moderation/knowledge-author-requests/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on an author application |
 | `/moderation/posts/{id}/hide` (POST) | Moderators and admins | Hide a published forum post |
 | `/moderation/comments/{id}/hide` (POST) | Moderators and admins | Hide a comment without requiring a report |
+| `/moderation/users/{id}/role` (POST) | Admins | Change another user's role with an audit entry |
 | `/register` | Signed-out users | Create an account |
 | `/login` | Signed-out users | Sign in |
 | `/logout` | POST with a valid CSRF token | Sign out |
@@ -364,6 +391,9 @@ erDiagram
   users ||--o{ community_comments : authors
   community_comments ||--o{ community_comment_reports : receives
   users ||--o{ community_comment_reports : reports
+  users ||--o{ community_incident_reports : submits
+  users ||--o{ community_incident_reports : reviews
+  users ||--o{ moderation_audit_log : acts
   users ||--o{ knowledge_author_requests : applies
   users ||--o{ knowledge_author_requests : reviews
   knowledge_categories ||--o{ knowledge_articles : groups
@@ -444,6 +474,27 @@ erDiagram
     VARCHAR status
     BIGINT reviewed_by FK
   }
+  community_incident_reports {
+    BIGINT id PK
+    BIGINT reporter_id FK
+    VARCHAR category
+    VARCHAR location
+    VARCHAR description
+    VARCHAR status
+    TIMESTAMPTZ created_at
+    BIGINT reviewed_by FK
+    TIMESTAMPTZ reviewed_at
+  }
+  moderation_audit_log {
+    BIGINT id PK
+    BIGINT moderator_id FK
+    VARCHAR action
+    VARCHAR entity_type
+    BIGINT entity_id
+    VARCHAR previous_role
+    VARCHAR new_role
+    TIMESTAMPTZ created_at
+  }
   knowledge_author_requests {
     BIGINT id PK
     BIGINT user_id FK
@@ -492,12 +543,14 @@ appear immediately, reports can be dismissed or hide comments, and switching
 `lang` preserves the current route and filters. Also submit an author
 application, verify that it remains pending until moderation, approve it, and
 confirm that the approved author can publish an article that appears publicly
-without entering the forum-post queue. Check mobile navigation, the theme
-toggle, and the five-attempt login limit in a disposable local environment
-before release. As a moderator, also verify that all four review item types
-appear together in the queue, that a published post and comment can be hidden
-without deleting their records, and that each new decision appears in the
-audit history.
+without entering the forum-post queue. Submit a noise report and confirm it is
+private until approval. As an administrator, search users, change another
+account's role, verify the audit entry, and confirm the last administrator
+cannot be demoted. Check mobile navigation, the theme toggle, and the
+five-attempt login limit in a disposable local environment before release. As
+a moderator, verify all review item types appear in the queue, that a
+published post and comment can be hidden without deleting their records, and
+that each new decision appears in the audit history.
 
 ## Development workflow
 

@@ -35,6 +35,11 @@ final class HomeController extends AppController
                 $first->getNoiseDb() <=> $second->getNoiseDb(),
         );
         $featuredPlaces = array_slice($featuredPlaces, 0, 3);
+        $featuredPlaceIds = array_map(
+            static fn (Place $place): int => $place->getId() ?? 0,
+            $featuredPlaces,
+        );
+        $photosByPlace = $this->places->photosForPlaces($featuredPlaceIds);
         $featuredCategories = [];
         foreach ($featuredPlaces as $place) {
             $featuredCategories[$place->getId() ?? 0] = $this->translate(
@@ -59,25 +64,12 @@ final class HomeController extends AppController
             ),
         ));
 
-        $averageNoise = $places === []
-            ? $this->translate('home.no_measurements')
-            : number_format(
-                array_sum(array_map(
-                    static fn (Place $place): int => $place->getNoiseDb(),
-                    $places,
-                )) / count($places),
-                1,
-                '.',
-                '',
-            ) . ' dB';
-
         $this->render('home', [
             'pageTitle' => $this->translate('home.page_title'),
             'activePage' => 'home',
-            'placeCount' => count($places),
-            'averageNoise' => $averageNoise,
             'featuredPlaces' => $featuredPlaces,
             'featuredCategories' => $featuredCategories,
+            'photosByPlace' => $photosByPlace,
             'mapPlaces' => $mapPlaces,
             'selectedPlaceId' => $selectedPlaceId,
             'mapEmptyMessage' => $this->translate('home.map_empty'),

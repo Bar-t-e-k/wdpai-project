@@ -1,6 +1,12 @@
 .decibel-meter {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  border-color: var(--color-border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 10% 0, var(--color-brand-subtle), transparent 55%),
+    var(--color-surface);
+  box-shadow: var(--shadow-soft);
 }
 
 .decibel-meter h2,
@@ -9,9 +15,10 @@
 }
 
 .decibel-meter__warning {
-  border-left: 3px solid var(--color-brand);
+  border: 1px solid var(--color-brand-border);
+  border-left-width: 3px;
   border-radius: var(--radius-sm);
-  background: var(--color-background);
+  background: var(--color-brand-subtle);
   color: var(--color-muted);
   padding: 0.75rem;
   line-height: 1.55;
@@ -26,12 +33,14 @@
 
 .decibel-meter__reading meter {
   width: 100%;
-  min-height: 1.5rem;
+  height: 1rem;
+  accent-color: var(--color-brand);
 }
 
 .decibel-meter__reading output {
-  min-width: 6rem;
+  min-width: 7rem;
   color: var(--color-brand);
+  font-size: clamp(1.5rem, 4vw, 2.75rem);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   text-align: right;
@@ -43,8 +52,36 @@
   gap: var(--space-1);
 }
 
+.decibel-meter__controls button {
+  min-height: 2.6rem;
+  border: 1px solid var(--color-brand-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: 700;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+
+.decibel-meter__controls button:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+
+.decibel-meter__controls button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.decibel-meter__controls #stop-mic {
+  border-color: var(--color-border);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
 .decibel-meter__status {
   color: var(--color-muted);
+  min-height: 1.5em;
 }
 
 @media (max-width: 36rem) {

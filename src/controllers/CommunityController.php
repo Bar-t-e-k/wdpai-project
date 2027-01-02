@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\User;
 use App\Repository\CommunityRepository;
+use App\Repository\KnowledgeRepository;
 use App\Service\Translator;
 use DateTimeImmutable;
 
@@ -13,6 +14,7 @@ final class CommunityController extends AppController
 {
     public function __construct(
         private readonly CommunityRepository $community,
+        private readonly KnowledgeRepository $knowledge,
         Translator $translator,
     ) {
         parent::__construct($translator);
@@ -37,9 +39,36 @@ final class CommunityController extends AppController
             ),
         );
         $categoryCounts = array_sum(array_column($categories, 'postCount'));
-        $notice = ($_GET['post_submitted'] ?? null) === '1'
-            ? $this->translate('community.post_submitted_notice')
-            : null;
+        $notice = match ($this->queryString('incident_report')) {
+            'submitted' => $this->translate('community.incident_submitted_notice'),
+            default => ($_GET['post_submitted'] ?? null) === '1'
+                ? $this->translate('community.post_submitted_notice')
+                : null,
+        };
+        $incidentReports = array_map(
+            fn (array $report): array => [
+                ...$report,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($report['createdAt']),
+                ),
+            ],
+            $this->community->approvedIncidentReports(),
+        );
+        $featuredArticles = $this->knowledge->publishedArticles(
+            '',
+            '',
+            $this->translator->locale(),
+            3,
+        );
+        $featuredKnowledge = array_map(
+            fn (array $article): array => [
+                ...$article,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($article['publishedAt']),
+                ),
+            ],
+            $featuredArticles,
+        );
 
         $this->render('community', [
             'pageTitle' => $this->translate('community.page_title'),
@@ -51,7 +80,63 @@ final class CommunityController extends AppController
             'allPostsCount' => $categoryCounts,
             'notice' => $notice,
             'isAuthenticated' => $this->isAuthenticated(),
+            'incidentReports' => $incidentReports,
+            'featuredKnowledge' => $featuredKnowledge,
         ]);
+    }
+
+    public function newIncidentReport(): void
+    {
+        $this->requireAuthentication();
+        $this->renderIncidentReport(null, [
+            'category' => '',
+            'location' => '',
+            'description' => '',
+        ]);
+    }
+
+    public function createIncidentReport(): void
+    {
+        $this->requireAuthentication();
+        $submitted = [
+            'category' => trim($this->postString('category')),
+            'location' => trim($this->postString('location')),
+            'description' => trim($this->postString('description')),
+        ];
+
+        if (!$this->isCsrfTokenValid()) {
+            $this->forbidden($this->translate('auth.csrf_error'), 'community');
+        }
+
+        if (!in_array($submitted['category'], [
+            'traffic',
+            'construction',
+            'business',
+            'other',
+        ], true)) {
+            $error = $this->translate('community.incident_category_error');
+        } elseif (
+            $submitted['location'] === ''
+            || mb_strlen($submitted['location'], 'UTF-8') > 180
+        ) {
+            $error = $this->translate('community.incident_location_error');
+        } elseif (
+            $submitted['description'] === ''
+            || mb_strlen($submitted['description'], 'UTF-8') > 2000
+        ) {
+            $error = $this->translate('community.incident_description_error');
+        } else {
+            $this->community->createIncidentReport(
+                $this->getAuthenticatedUserId(),
+                $submitted['category'],
+                $submitted['location'],
+                $submitted['description'],
+            );
+            $this->redirect('/community?incident_report=submitted');
+        }
+
+        http_response_code(400);
+        $this->renderIncidentReport($error, $submitted);
     }
 
     public function newPost(): void
@@ -196,6 +281,16 @@ final class CommunityController extends AppController
             'categories' => $this->community->categories(
                 $this->translator->locale(),
             ),
+            'error' => $error,
+            'submitted' => $submitted,
+        ]);
+    }
+
+    private function renderIncidentReport(?string $error, array $submitted): void
+    {
+        $this->render('community-report', [
+            'pageTitle' => $this->translate('community.incident_form_title'),
+            'activePage' => 'community',
             'error' => $error,
             'submitted' => $submitted,
         ]);

@@ -16,13 +16,9 @@
         }
 
         const hasSavedTheme = savedTheme === 'light' || savedTheme === 'dark';
-        const systemPrefersDark = window.matchMedia(
-            '(prefers-color-scheme: dark)'
-        ).matches;
-
         document.documentElement.dataset.theme = hasSavedTheme
             ? savedTheme
-            : (systemPrefersDark ? 'dark' : 'light');
+            : 'dark';
     })();
 </script>
 
@@ -57,15 +53,6 @@
 <body>
     <a class="skip-link" href="#main-content"><?= htmlspecialchars($t('layout.skip'), ENT_QUOTES, 'UTF-8') ?></a>
     <div class="app-shell">
-    <button
-        class="theme-toggle"
-        type="button"
-        aria-label="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
-        aria-pressed="false"
-        title="<?= htmlspecialchars($t('theme.toggle'), ENT_QUOTES, 'UTF-8') ?>"
-    > 
-        <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
-    </button>
     <?php include __DIR__ . '/shared/header.html.php'; ?>
 
     <main class="app-main" id="main-content" tabindex="-1">

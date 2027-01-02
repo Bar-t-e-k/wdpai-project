@@ -30,7 +30,12 @@
                 <span class="form-label"><?= htmlspecialchars($t('auth.confirm_password'), ENT_QUOTES, 'UTF-8') ?></span>
                 <input class="form-control" type="password" id="password_confirmation" name="password_confirmation" minlength="12" required autocomplete="new-password" placeholder="<?= htmlspecialchars($t('auth.confirm_password_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
             </label>
-            <button class="form-submit btn-primary" type="submit"><?= htmlspecialchars($t('auth.register_submit'), ENT_QUOTES, 'UTF-8') ?> <span aria-hidden="true">→</span></button>
+            <button class="form-submit btn-primary" type="submit">
+                <?= htmlspecialchars($t('auth.register_submit'), ENT_QUOTES, 'UTF-8') ?>
+                <svg class="ui-icon form-submit__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14m-6-6 6 6-6 6"></path>
+                </svg>
+            </button>
         </form>
 
         <p class="auth-footer">

@@ -4,7 +4,6 @@
             <span class="places-eyebrow"><?= htmlspecialchars($t('places.eyebrow'), ENT_QUOTES, 'UTF-8') ?></span>
             <h1><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
         </div>
-        <a class="btn-primary" href="/places/add"><?= htmlspecialchars($t('places.register_measurement'), ENT_QUOTES, 'UTF-8') ?></a>
     </header>
 
     <form class="places-search" action="/places" method="GET">
@@ -38,6 +37,15 @@
             </div>
         </label>
 
+        <label for="place-sort">
+            <span><?= htmlspecialchars($t('places.sort'), ENT_QUOTES, 'UTF-8') ?></span>
+            <select id="place-sort" name="sort">
+                <option value="noise_asc" <?= $sort === 'noise_asc' ? 'selected' : '' ?>><?= htmlspecialchars($t('places.sort_quietest'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="noise_desc" <?= $sort === 'noise_desc' ? 'selected' : '' ?>><?= htmlspecialchars($t('places.sort_loudest'), ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>><?= htmlspecialchars($t('places.sort_name'), ENT_QUOTES, 'UTF-8') ?></option>
+            </select>
+        </label>
+
         <button class="btn-primary places-search__submit" type="submit"><?= htmlspecialchars($t('places.apply_filters'), ENT_QUOTES, 'UTF-8') ?></button>
     </form>
 
@@ -69,9 +77,21 @@
             <input type="hidden" name="search" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="category" value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="max_noise" value="<?= (int)$maxNoise ?>">
+            <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
             <div class="places-list">
                 <?php foreach ($placesList as $place): ?>
                     <article class="place-result">
+                        <?php if ($place['photoId'] !== null): ?>
+                            <img
+                                class="place-result__photo"
+                                src="/places/<?= (int)$place['id'] ?>/photos/<?= (int)$place['photoId'] ?>"
+                                alt="<?= htmlspecialchars($t('place.photo_alt', [
+                                    'name' => $place['name'],
+                                    'number' => '1',
+                                ]), ENT_QUOTES, 'UTF-8') ?>"
+                                loading="lazy"
+                            >
+                        <?php endif; ?>
                         <div class="place-result__main">
                             <div class="place-result__head">
                                 <span class="tag <?= (int)$place['noiseDb'] <= 30 ? 'tag-cyan' : '' ?>">
@@ -104,7 +124,10 @@
                                 >
                                 <?= htmlspecialchars($t('places.add_to_compare'), ENT_QUOTES, 'UTF-8') ?>
                             </label>
-                            <a href="/places/<?= (int)$place['id'] ?>"><?= htmlspecialchars($t('places.view_details'), ENT_QUOTES, 'UTF-8') ?></a>
+                            <a class="icon-link" href="/places/<?= (int)$place['id'] ?>">
+                                <?= htmlspecialchars($t('places.view_details'), ENT_QUOTES, 'UTF-8') ?>
+                                <?php $uiIconName = 'arrow-right'; include __DIR__ . '/shared/icon.html.php'; ?>
+                            </a>
                         </footer>
                     </article>
                 <?php endforeach; ?>
@@ -157,6 +180,24 @@
                                     <th scope="row"><?= htmlspecialchars($t('places.crowd'), ENT_QUOTES, 'UTF-8') ?></th>
                                     <?php foreach ($comparisonPlaces as $place): ?>
                                         <td><?= htmlspecialchars($place->getCrowd(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('place.scents'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getScent(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('place.quiet_hours'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getQuietHours(), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <?php endforeach; ?>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?= htmlspecialchars($t('place.index'), ENT_QUOTES, 'UTF-8') ?></th>
+                                    <?php foreach ($comparisonPlaces as $place): ?>
+                                        <td><?= htmlspecialchars($place->getSensoryScore(), ENT_QUOTES, 'UTF-8') ?></td>
                                     <?php endforeach; ?>
                                 </tr>
                                 <tr>

@@ -19,6 +19,7 @@ use App\Repository\UserRepository;
 use App\Routing;
 use App\Service\LoginRateLimiter;
 use App\Service\MailService;
+use App\Service\PlacePhotoStorage;
 use App\Service\Translator;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -81,6 +82,7 @@ $placeControllerFactory = static function () use ($database, $translator): Place
 
     return new PlaceController(
         new PlaceRepository($connection, new ModerationAuditRepository($connection)),
+        new PlacePhotoStorage(),
         $translator,
     );
 };
@@ -89,6 +91,7 @@ $communityControllerFactory = static function () use ($database, $translator): C
 
     return new CommunityController(
         new CommunityRepository($connection, new ModerationAuditRepository($connection)),
+        new KnowledgeRepository($connection, new ModerationAuditRepository($connection)),
         $translator,
     );
 };
@@ -108,6 +111,7 @@ $moderationControllerFactory = static function () use ($database, $translator): 
         new PlaceRepository($connection, $audit),
         new CommunityRepository($connection, $audit),
         new KnowledgeRepository($connection, $audit),
+        new UserRepository($connection, $audit),
         $audit,
         $translator,
     );
@@ -119,7 +123,13 @@ $routing->get('/', $homeControllerFactory, 'index');
 $routing->get('/about', $defaultControllerFactory, 'about');
 $routing->get('/privacy', $defaultControllerFactory, 'privacy');
 $routing->get('/places', $placeControllerFactory, 'list');
+$routing->get('/places/{id}/photos/{photoId}', $placeControllerFactory, 'photo');
+$routing->post('/places/{id}/photos', $placeControllerFactory, 'uploadPhotos');
+$routing->get('/moderation/place-photos/{photoId}', $placeControllerFactory, 'photoForModeration');
+$routing->get('/places/mine', $placeControllerFactory, 'mine');
 $routing->get('/community', $communityControllerFactory, 'index');
+$routing->get('/community/reports/new', $communityControllerFactory, 'newIncidentReport');
+$routing->post('/community/reports', $communityControllerFactory, 'createIncidentReport');
 $routing->get('/community/new', $communityControllerFactory, 'newPost');
 $routing->post('/community/posts', $communityControllerFactory, 'createPost');
 $routing->get('/community/posts/{id}', $communityControllerFactory, 'show');
@@ -136,6 +146,9 @@ $routing->get('/knowledge/new', $knowledgeControllerFactory, 'newArticle');
 $routing->post('/knowledge/articles', $knowledgeControllerFactory, 'createArticle');
 $routing->get('/knowledge/articles/{id}', $knowledgeControllerFactory, 'show');
 $routing->get('/moderation', $moderationControllerFactory, 'index');
+$routing->post('/moderation/users/{id}/role', $moderationControllerFactory, 'changeUserRole');
+$routing->post('/moderation/incident-reports/{id}/approve', $moderationControllerFactory, 'approveIncidentReport');
+$routing->post('/moderation/incident-reports/{id}/reject', $moderationControllerFactory, 'rejectIncidentReport');
 
 $routing->get('/login', $authControllerFactory, 'login');
 $routing->post('/login', $authControllerFactory, 'login');
@@ -147,6 +160,8 @@ $routing->post('/places/add', $placeControllerFactory, 'add');
 $routing->get('/places/{id}', $placeControllerFactory, 'show');
 $routing->post('/moderation/places/{id}/approve', $moderationControllerFactory, 'approvePlace');
 $routing->post('/moderation/places/{id}/reject', $moderationControllerFactory, 'rejectPlace');
+$routing->post('/moderation/place-photos/{id}/approve', $moderationControllerFactory, 'approvePhoto');
+$routing->post('/moderation/place-photos/{id}/reject', $moderationControllerFactory, 'rejectPhoto');
 $routing->post('/moderation/posts/{id}/approve', $moderationControllerFactory, 'approvePost');
 $routing->post('/moderation/posts/{id}/reject', $moderationControllerFactory, 'rejectPost');
 $routing->post(

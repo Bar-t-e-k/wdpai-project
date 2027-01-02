@@ -277,6 +277,140 @@ final class CommunityRepository
         return $statement->fetchColumn() !== false;
     }
 
+    public function createIncidentReport(
+        int $reporterId,
+        string $category,
+        string $location,
+        string $description,
+    ): void {
+        $statement = $this->database->prepare(
+            'INSERT INTO community_incident_reports
+                (reporter_id, category, location, description)
+             VALUES (:reporter_id, :category, :location, :description)'
+        );
+        $statement->execute([
+            'reporter_id' => $reporterId,
+            'category' => $category,
+            'location' => $location,
+            'description' => $description,
+        ]);
+    }
+
+    /**
+     * @return list<array{
+     *     id: int, category: string, location: string,
+     *     description: string, createdAt: string
+     * }>
+     */
+    public function approvedIncidentReports(int $limit = 5): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT id, category, location, description, created_at
+             FROM community_incident_reports
+             WHERE status = \'approved\'
+             ORDER BY created_at DESC, id DESC
+             LIMIT :limit'
+        );
+        $statement->bindValue('limit', max(1, min($limit, 20)), PDO::PARAM_INT);
+        $statement->execute();
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'category' => (string) $row['category'],
+                'location' => (string) $row['location'],
+                'description' => (string) $row['description'],
+                'createdAt' => (string) $row['created_at'],
+            ],
+            $statement->fetchAll(),
+        );
+    }
+
+    /**
+     * @return list<array{
+     *     id: int, category: string, location: string,
+     *     description: string, reporter: string, createdAt: string
+     * }>
+     */
+    public function pendingIncidentReports(): array
+    {
+        $statement = $this->database->query(
+            'SELECT community_incident_reports.id,
+                    community_incident_reports.category,
+                    community_incident_reports.location,
+                    community_incident_reports.description,
+                    community_incident_reports.created_at,
+                    users.username AS reporter
+             FROM community_incident_reports
+             INNER JOIN users
+                 ON users.id = community_incident_reports.reporter_id
+             WHERE community_incident_reports.status = \'pending\'
+             ORDER BY community_incident_reports.created_at,
+                      community_incident_reports.id'
+        );
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'category' => (string) $row['category'],
+                'location' => (string) $row['location'],
+                'description' => (string) $row['description'],
+                'reporter' => (string) $row['reporter'],
+                'createdAt' => (string) $row['created_at'],
+            ],
+            $statement->fetchAll(),
+        );
+    }
+
+    public function decideIncidentReport(
+        int $reportId,
+        int $reviewerId,
+        bool $approve,
+    ): bool {
+        $this->database->beginTransaction();
+
+        try {
+            $status = $approve ? 'approved' : 'rejected';
+            $action = $approve
+                ? 'incident_report_approved'
+                : 'incident_report_rejected';
+            $statement = $this->database->prepare(
+                'UPDATE community_incident_reports
+                 SET status = :status,
+                     reviewed_by = :reviewer_id,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE id = :id AND status = \'pending\''
+            );
+            $statement->execute([
+                'status' => $status,
+                'reviewer_id' => $reviewerId,
+                'id' => $reportId,
+            ]);
+
+            if ($statement->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $this->audit->record(
+                $reviewerId,
+                $action,
+                'community_incident_report',
+                $reportId,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
     /**
      * @return list<array{
      *     id: int, title: string, body: string, author: string,

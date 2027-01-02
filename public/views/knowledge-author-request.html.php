@@ -5,7 +5,10 @@
             <h1><?= htmlspecialchars($t('knowledge.author_request_title'), ENT_QUOTES, 'UTF-8') ?></h1>
             <p><?= htmlspecialchars($t('knowledge.author_request_intro'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
-        <a class="btn-secondary" href="/knowledge"><?= htmlspecialchars($t('knowledge.back_to_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
+        <a class="btn-secondary icon-link" href="/knowledge">
+            <?php $uiIconName = 'arrow-left'; include __DIR__ . '/shared/icon.html.php'; ?>
+            <?= htmlspecialchars($t('knowledge.back_to_knowledge'), ENT_QUOTES, 'UTF-8') ?>
+        </a>
     </header>
 
     <?php if ($submitted): ?>
