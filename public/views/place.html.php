@@ -1,7 +1,9 @@
 <div class="place-detail-page">
     <nav class="place-breadcrumb" aria-label="<?= htmlspecialchars($t('place.breadcrumb_aria'), ENT_QUOTES, 'UTF-8') ?>">
         <a href="/places"><?= htmlspecialchars($t('place.catalog'), ENT_QUOTES, 'UTF-8') ?></a>
-        <span aria-hidden="true">→</span>
+        <svg class="ui-icon place-breadcrumb__separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m9 18 6-6-6-6"></path>
+        </svg>
         <span><?= htmlspecialchars($placeName, ENT_QUOTES, 'UTF-8') ?></span>
     </nav>
 
@@ -12,7 +14,10 @@
             <p><?= htmlspecialchars($placeLocation, ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="place-detail-actions">
-            <a class="btn-secondary" href="/places"><?= htmlspecialchars($t('place.back'), ENT_QUOTES, 'UTF-8') ?></a>
+            <a class="btn-secondary icon-link" href="/places">
+                <?php $uiIconName = 'arrow-left'; include __DIR__ . '/shared/icon.html.php'; ?>
+                <?= htmlspecialchars($t('place.back'), ENT_QUOTES, 'UTF-8') ?>
+            </a>
             <?php if ($navigationUrl !== null): ?>
                 <a class="btn-primary" href="<?= htmlspecialchars($navigationUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
                     <?= htmlspecialchars($t('place.navigate'), ENT_QUOTES, 'UTF-8') ?>

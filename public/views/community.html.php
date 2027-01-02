@@ -8,7 +8,10 @@
         <div class="community-heading__actions">
             <a class="btn-secondary" href="/knowledge"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
             <?php if ($isAuthenticated): ?>
-                <a class="btn-primary" href="/community/new"><?= htmlspecialchars($t('community.new_post'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a class="btn-primary icon-link" href="/community/new">
+                    <?php $uiIconName = 'plus'; include __DIR__ . '/shared/icon.html.php'; ?>
+                    <?= htmlspecialchars($t('community.new_post'), ENT_QUOTES, 'UTF-8') ?>
+                </a>
             <?php else: ?>
                 <a class="btn-primary" href="/login"><?= htmlspecialchars($t('community.login_to_post'), ENT_QUOTES, 'UTF-8') ?></a>
             <?php endif; ?>

@@ -5,7 +5,6 @@
             <h1><?= htmlspecialchars($t('places.mine_page_title'), ENT_QUOTES, 'UTF-8') ?></h1>
             <p class="my-places-intro"><?= htmlspecialchars($t('places.mine_intro'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
-        <a class="btn-primary" href="/places/add"><?= htmlspecialchars($t('places.register_measurement'), ENT_QUOTES, 'UTF-8') ?></a>
     </header>
 
     <section class="my-places-list" aria-label="<?= htmlspecialchars($t('places.mine_aria'), ENT_QUOTES, 'UTF-8') ?>">
@@ -13,7 +12,10 @@
             <div class="my-places-empty">
                 <h2><?= htmlspecialchars($t('places.mine_empty'), ENT_QUOTES, 'UTF-8') ?></h2>
                 <p><?= htmlspecialchars($t('places.mine_empty_help'), ENT_QUOTES, 'UTF-8') ?></p>
-                <a class="btn-primary" href="/places/add"><?= htmlspecialchars($t('home.register_new_place'), ENT_QUOTES, 'UTF-8') ?></a>
+                <a class="btn-primary icon-link" href="/places/add">
+                    <?php $uiIconName = 'plus'; include __DIR__ . '/shared/icon.html.php'; ?>
+                    <?= htmlspecialchars($t('home.register_new_place'), ENT_QUOTES, 'UTF-8') ?>
+                </a>
             </div>
         <?php else: ?>
             <?php foreach ($ownedPlaces as $place): ?>

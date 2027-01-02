@@ -48,7 +48,7 @@
         <section class="surface-card">
             <h2><?= htmlspecialchars($t('add_place.form_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
             <p><?= htmlspecialchars($t('add_place.noise_limit'), ENT_QUOTES, 'UTF-8') ?> <strong><?= (int)$maxAllowedNoise ?> dB</strong></p>
-            <form action="/places/add" method="POST" enctype="multipart/form-data">
+            <form class="place-submission-form" action="/places/add" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <?php include __DIR__ . '/shared/form-error.html.php'; ?>
 
@@ -106,8 +106,8 @@
                     <textarea class="form-control-full" id="description" name="description" rows="4" maxlength="5000" placeholder="<?= htmlspecialchars($t('add_place.description_placeholder'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($submitted['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                 </p>
 
-                <p>
-                    <label for="place-photos"><?= htmlspecialchars($t('place.photos_upload_label'), ENT_QUOTES, 'UTF-8') ?></label><br>
+                <p class="place-submission-form__photos">
+                    <label for="place-photos"><?= htmlspecialchars($t('place.photos_upload_label'), ENT_QUOTES, 'UTF-8') ?></label>
                     <input
                         class="form-control-full"
                         type="file"
@@ -120,7 +120,9 @@
                     <small id="place-photos-help"><?= htmlspecialchars($t('place.photos_upload_help'), ENT_QUOTES, 'UTF-8') ?></small>
                 </p>
 
-                <button type="submit"><?= htmlspecialchars($t('add_place.submit'), ENT_QUOTES, 'UTF-8') ?></button>
+                <button class="btn-primary place-submission-form__submit" type="submit">
+                    <?= htmlspecialchars($t('add_place.submit'), ENT_QUOTES, 'UTF-8') ?>
+                </button>
             </form>
         </section>
 </div>

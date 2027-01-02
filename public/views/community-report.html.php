@@ -1,6 +1,9 @@
 <div class="page hero">
     <p class="community-post__breadcrumb">
-        <a class="btn-secondary" href="/community"><?= htmlspecialchars($t('community.back_to_forum'), ENT_QUOTES, 'UTF-8') ?></a>
+        <a class="btn-secondary icon-link" href="/community">
+            <?php $uiIconName = 'arrow-left'; include __DIR__ . '/shared/icon.html.php'; ?>
+            <?= htmlspecialchars($t('community.back_to_forum'), ENT_QUOTES, 'UTF-8') ?>
+        </a>
     </p>
     <section class="community-form-card" aria-labelledby="incident-report-heading">
         <span class="community-eyebrow"><?= htmlspecialchars($t('community.eyebrow'), ENT_QUOTES, 'UTF-8') ?></span>

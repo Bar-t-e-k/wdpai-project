@@ -66,6 +66,7 @@
 .moderation-metrics article strong {
   color: var(--color-brand);
   font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .moderation-metrics article small {
@@ -128,6 +129,10 @@
 
 .moderation-users__table tbody th {
   font-size: 0.82rem;
+}
+
+.moderation-users__table tbody tr:hover {
+  background: var(--color-surface-hover);
 }
 
 .moderation-user-role-form {
@@ -198,11 +203,13 @@
 
 .moderation-badge {
   display: inline-flex;
+  min-height: 1.6rem;
+  align-items: center;
   border-radius: var(--radius-pill);
   background: var(--color-cyan-subtle);
   color: var(--color-cyan);
   padding: 0.25rem 0.55rem;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -343,6 +350,7 @@
 .moderation-activity strong {
   color: var(--color-brand);
   font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .moderation-activity span {

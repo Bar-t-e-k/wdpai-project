@@ -1,6 +1,5 @@
 const storageKey = 'theme';
 const themeToggle = document.querySelector('.theme-toggle');
-const themeIcon = themeToggle?.querySelector('.theme-toggle__icon') ?? null;
 
 function getCurrentTheme() {
     return document.documentElement.dataset.theme === 'dark'
@@ -24,9 +23,6 @@ function syncThemeToggle() {
     const isDark = getCurrentTheme() === 'dark';
     themeToggle.setAttribute('aria-pressed', String(isDark));
 
-    if (themeIcon) {
-        themeIcon.textContent = isDark ? '☀' : '☾';
-    }
 }
 
 function setTheme(theme, remember = true) {
