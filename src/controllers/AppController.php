@@ -74,6 +74,20 @@ abstract class AppController
         );
     }
 
+    protected function requireAdmin(): void
+    {
+        $this->requireAuthentication();
+
+        if ($this->getUserRole() === User::ROLE_ADMIN) {
+            return;
+        }
+
+        $this->forbidden(
+            $this->translate('status.forbidden'),
+            'moderation',
+        );
+    }
+
     protected function redirect(string $location): never
     {
         header('Location: ' . $location, true, 303);

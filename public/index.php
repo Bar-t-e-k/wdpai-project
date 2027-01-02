@@ -111,6 +111,7 @@ $moderationControllerFactory = static function () use ($database, $translator): 
         new PlaceRepository($connection, $audit),
         new CommunityRepository($connection, $audit),
         new KnowledgeRepository($connection, $audit),
+        new UserRepository($connection, $audit),
         $audit,
         $translator,
     );
@@ -127,6 +128,8 @@ $routing->post('/places/{id}/photos', $placeControllerFactory, 'uploadPhotos');
 $routing->get('/moderation/place-photos/{photoId}', $placeControllerFactory, 'photoForModeration');
 $routing->get('/places/mine', $placeControllerFactory, 'mine');
 $routing->get('/community', $communityControllerFactory, 'index');
+$routing->get('/community/reports/new', $communityControllerFactory, 'newIncidentReport');
+$routing->post('/community/reports', $communityControllerFactory, 'createIncidentReport');
 $routing->get('/community/new', $communityControllerFactory, 'newPost');
 $routing->post('/community/posts', $communityControllerFactory, 'createPost');
 $routing->get('/community/posts/{id}', $communityControllerFactory, 'show');
@@ -143,6 +146,9 @@ $routing->get('/knowledge/new', $knowledgeControllerFactory, 'newArticle');
 $routing->post('/knowledge/articles', $knowledgeControllerFactory, 'createArticle');
 $routing->get('/knowledge/articles/{id}', $knowledgeControllerFactory, 'show');
 $routing->get('/moderation', $moderationControllerFactory, 'index');
+$routing->post('/moderation/users/{id}/role', $moderationControllerFactory, 'changeUserRole');
+$routing->post('/moderation/incident-reports/{id}/approve', $moderationControllerFactory, 'approveIncidentReport');
+$routing->post('/moderation/incident-reports/{id}/reject', $moderationControllerFactory, 'rejectIncidentReport');
 
 $routing->get('/login', $authControllerFactory, 'login');
 $routing->post('/login', $authControllerFactory, 'login');

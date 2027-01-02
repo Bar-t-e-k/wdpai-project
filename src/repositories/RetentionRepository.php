@@ -76,6 +76,12 @@ final class RetentionRepository
                   AND COALESCE(reviewed_at, submitted_at)
                       < statement_timestamp() - INTERVAL '12 months'
             ",
+            'rejected_incident_reports' => "
+                DELETE FROM community_incident_reports
+                WHERE status = 'rejected'
+                  AND COALESCE(reviewed_at, created_at)
+                      < statement_timestamp() - INTERVAL '12 months'
+            ",
             'moderation_audit_entries' => "
                 DELETE FROM moderation_audit_log
                 WHERE created_at < statement_timestamp() - INTERVAL '24 months'

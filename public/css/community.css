@@ -76,6 +76,7 @@
 
 .community-categories,
 .community-knowledge,
+.community-reports,
 .community-post {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -85,6 +86,49 @@
 .community-categories,
 .community-knowledge {
   padding: var(--space-2);
+}
+
+.community-sidebar {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.community-reports {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--space-2);
+}
+
+.community-reports h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.community-reports article {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.7rem;
+}
+
+.community-reports article header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.community-reports article strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.community-reports article p {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
 }
 
 .community-categories h2,
@@ -407,7 +451,8 @@
   font-size: 0.72rem;
 }
 
-.community-knowledge__empty {
+.community-knowledge__empty,
+.community-reports__empty {
   margin: 0;
   color: var(--color-muted);
   font-size: 0.78rem;

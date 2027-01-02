@@ -91,22 +91,48 @@
             <?php endif; ?>
         </section>
 
-        <aside class="community-knowledge" aria-labelledby="community-knowledge-heading">
-            <header>
-                <h2 id="community-knowledge-heading"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></h2>
-            </header>
-            <?php if ($featuredKnowledge === []): ?>
-                <p class="community-knowledge__empty"><?= htmlspecialchars($t('community.knowledge_empty'), ENT_QUOTES, 'UTF-8') ?></p>
-            <?php else: ?>
-                <?php foreach ($featuredKnowledge as $article): ?>
-                    <a href="/knowledge/articles/<?= (int)$article['id'] ?>">
-                        <span><?= htmlspecialchars($article['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <strong><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></strong>
-                        <small><?= htmlspecialchars($t('community.author_label', ['name' => $article['author']]), ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($article['dateLabel'], ENT_QUOTES, 'UTF-8') ?></small>
-                    </a>
-                <?php endforeach; ?>
-            <?php endif; ?>
-            <a class="community-knowledge__all" href="/knowledge"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
+        <aside class="community-sidebar" aria-label="<?= htmlspecialchars($t('community.sidebar_aria'), ENT_QUOTES, 'UTF-8') ?>">
+            <section class="community-reports" aria-labelledby="community-reports-heading">
+                <header>
+                    <h2 id="community-reports-heading"><?= htmlspecialchars($t('community.incident_center'), ENT_QUOTES, 'UTF-8') ?></h2>
+                </header>
+                <?php if ($incidentReports === []): ?>
+                    <p class="community-reports__empty"><?= htmlspecialchars($t('community.incident_empty'), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php else: ?>
+                    <?php foreach ($incidentReports as $report): ?>
+                        <article>
+                            <header>
+                                <span><?= htmlspecialchars($t('community.incident_category_' . $report['category']), ENT_QUOTES, 'UTF-8') ?></span>
+                                <time datetime="<?= htmlspecialchars($report['createdAt'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($report['dateLabel'], ENT_QUOTES, 'UTF-8') ?></time>
+                            </header>
+                            <strong><?= htmlspecialchars($report['location'], ENT_QUOTES, 'UTF-8') ?></strong>
+                            <p><?= htmlspecialchars($report['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                <?php if ($isAuthenticated): ?>
+                    <a class="community-knowledge__all" href="/community/reports/new"><?= htmlspecialchars($t('community.incident_report_button'), ENT_QUOTES, 'UTF-8') ?></a>
+                <?php else: ?>
+                    <a class="community-knowledge__all" href="/login"><?= htmlspecialchars($t('community.incident_login'), ENT_QUOTES, 'UTF-8') ?></a>
+                <?php endif; ?>
+            </section>
+            <section class="community-knowledge" aria-labelledby="community-knowledge-heading">
+                <header>
+                    <h2 id="community-knowledge-heading"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></h2>
+                </header>
+                <?php if ($featuredKnowledge === []): ?>
+                    <p class="community-knowledge__empty"><?= htmlspecialchars($t('community.knowledge_empty'), ENT_QUOTES, 'UTF-8') ?></p>
+                <?php else: ?>
+                    <?php foreach ($featuredKnowledge as $article): ?>
+                        <a href="/knowledge/articles/<?= (int)$article['id'] ?>">
+                            <span><?= htmlspecialchars($article['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <strong><?= htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8') ?></strong>
+                            <small><?= htmlspecialchars($t('community.author_label', ['name' => $article['author']]), ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($article['dateLabel'], ENT_QUOTES, 'UTF-8') ?></small>
+                        </a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                <a class="community-knowledge__all" href="/knowledge"><?= htmlspecialchars($t('knowledge.open_knowledge'), ENT_QUOTES, 'UTF-8') ?></a>
+            </section>
         </aside>
     </div>
 </div>

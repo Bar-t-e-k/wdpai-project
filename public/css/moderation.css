@@ -73,6 +73,71 @@
   font-size: 0.72rem;
 }
 
+.moderation-users {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3);
+}
+
+.moderation-user-search,
+.moderation-user-role-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.moderation-user-search input,
+.moderation-user-role-form select {
+  min-height: 2.5rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+}
+
+.moderation-user-search input {
+  min-width: min(20rem, 55vw);
+}
+
+.moderation-users__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.moderation-users__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.moderation-users__table th,
+.moderation-users__table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.7rem 0.85rem;
+  vertical-align: middle;
+}
+
+.moderation-users__table thead th {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.moderation-users__table tbody th {
+  font-size: 0.82rem;
+}
+
+.moderation-user-role-form {
+  min-width: 20rem;
+}
+
+.moderation-user-role-form select {
+  flex: 1;
+}
+
 .moderation-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(16rem, 0.65fr);
