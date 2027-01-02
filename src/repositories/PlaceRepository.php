@@ -84,6 +84,195 @@ final class PlaceRepository
         return $this->hydrateRows($statement->fetchAll());
     }
 
+    /**
+     * @param list<int> $placeIds
+     * @return array<int, list<array{id: int, storagePath: string, mimeType: string}>>
+     */
+    public function photosForPlaces(array $placeIds): array
+    {
+        $placeIds = array_values(array_unique(array_filter(
+            $placeIds,
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($placeIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($placeIds), '?'));
+        $statement = $this->database->prepare(
+            'SELECT place_photos.id, place_photos.place_id,
+                    place_photos.storage_path, place_photos.mime_type
+             FROM place_photos
+             JOIN places ON places.id = place_photos.place_id
+             WHERE place_photos.place_id IN (' . $placeholders . ')
+               AND places.submission_status = \'approved\'
+               AND place_photos.submission_status = \'approved\'
+             ORDER BY place_photos.place_id, place_photos.id'
+        );
+        $statement->execute($placeIds);
+
+        $photosByPlace = [];
+        foreach ($statement->fetchAll() as $row) {
+            $placeId = (int) $row['place_id'];
+            $photosByPlace[$placeId][] = [
+                'id' => (int) $row['id'],
+                'storagePath' => (string) $row['storage_path'],
+                'mimeType' => (string) $row['mime_type'],
+            ];
+        }
+
+        return $photosByPlace;
+    }
+
+    /** @return array{id: int, storagePath: string, mimeType: string}|null */
+    public function findPhotoForApprovedPlace(int $placeId, int $photoId): ?array
+    {
+        $statement = $this->database->prepare(
+            'SELECT place_photos.id, place_photos.storage_path,
+                    place_photos.mime_type
+             FROM place_photos
+             JOIN places ON places.id = place_photos.place_id
+             WHERE place_photos.id = :photo_id
+               AND place_photos.place_id = :place_id
+               AND places.submission_status = \'approved\'
+               AND place_photos.submission_status = \'approved\''
+        );
+        $statement->execute([
+            'photo_id' => $photoId,
+            'place_id' => $placeId,
+        ]);
+        $row = $statement->fetch();
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'storagePath' => (string) $row['storage_path'],
+            'mimeType' => (string) $row['mime_type'],
+        ];
+    }
+
+    /** @return array{id: int, storagePath: string, mimeType: string}|null */
+    public function findPhotoForReview(int $photoId): ?array
+    {
+        $statement = $this->database->prepare(
+            'SELECT place_photos.id, place_photos.storage_path,
+                    place_photos.mime_type
+             FROM place_photos
+             JOIN places ON places.id = place_photos.place_id
+             WHERE place_photos.id = :photo_id
+               AND place_photos.submission_status = \'pending\'
+               AND places.submission_status = \'approved\''
+        );
+        $statement->execute(['photo_id' => $photoId]);
+        $row = $statement->fetch();
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'storagePath' => (string) $row['storage_path'],
+            'mimeType' => (string) $row['mime_type'],
+        ];
+    }
+
+    public function canManagePhotos(int $placeId, int $userId): bool
+    {
+        $statement = $this->database->prepare(
+            'SELECT id
+             FROM places
+             WHERE id = :place_id
+               AND submitted_by = :user_id
+               AND submission_status IN (\'pending\', \'approved\')'
+        );
+        $statement->execute([
+            'place_id' => $placeId,
+            'user_id' => $userId,
+        ]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    public function photoCountForPlace(int $placeId): int
+    {
+        $statement = $this->database->prepare(
+            'SELECT COUNT(*)
+             FROM place_photos
+             WHERE place_id = :place_id
+               AND submission_status <> \'rejected\''
+        );
+        $statement->execute(['place_id' => $placeId]);
+
+        return (int) $statement->fetchColumn();
+    }
+
+    /**
+     * @param list<array{storagePath: string, mimeType: string, fileSize: int}> $photos
+     */
+    public function addPhotos(
+        int $placeId,
+        int $userId,
+        array $photos,
+        int $maximumPhotos,
+        bool $isManager,
+    ): bool
+    {
+        if ($photos === []) {
+            return false;
+        }
+
+        $this->database->beginTransaction();
+        try {
+            $place = $this->database->prepare(
+                'SELECT id
+                 FROM places
+                 WHERE id = :place_id
+                   AND submission_status = \'approved\'
+                 FOR UPDATE'
+            );
+            $place->execute(['place_id' => $placeId]);
+            if ($place->fetchColumn() === false) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $count = $this->database->prepare(
+                'SELECT COUNT(*)
+                 FROM place_photos
+                 WHERE place_id = :place_id
+                   AND submission_status <> \'rejected\''
+            );
+            $count->execute(['place_id' => $placeId]);
+            if (
+                (int) $count->fetchColumn() + count($photos)
+                > $maximumPhotos
+            ) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $this->insertPhotos(
+                $placeId,
+                $userId,
+                $photos,
+                $isManager ? 'approved' : 'pending',
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
     /** @return list<Place> */
     public function filter(string $search, string $category, int $maxNoise): array
     {
@@ -115,7 +304,10 @@ final class PlaceRepository
         return $this->hydrateRows($statement->fetchAll());
     }
 
-    public function submit(Place $place, int $submittedBy): int
+    /**
+     * @param list<array{storagePath: string, mimeType: string, fileSize: int}> $photos
+     */
+    public function submit(Place $place, int $submittedBy, array $photos = []): int
     {
         $this->database->beginTransaction();
 
@@ -156,6 +348,7 @@ final class PlaceRepository
                 'noise_db' => $place->getNoiseDb(),
             ]);
 
+            $this->insertPhotos($id, $submittedBy, $photos);
             $this->database->commit();
 
             return $id;
@@ -165,6 +358,41 @@ final class PlaceRepository
             }
 
             throw $exception;
+        }
+    }
+
+    /**
+     * @param list<array{storagePath: string, mimeType: string, fileSize: int}> $photos
+     */
+    private function insertPhotos(
+        int $placeId,
+        int $userId,
+        array $photos,
+        string $submissionStatus = 'pending',
+    ): void {
+        if ($photos === []) {
+            return;
+        }
+
+        $statement = $this->database->prepare(
+            'INSERT INTO place_photos (
+                place_id, storage_path, mime_type, file_size, uploaded_by,
+                submission_status
+             )
+             VALUES (
+                :place_id, :storage_path, :mime_type, :file_size, :uploaded_by,
+                :submission_status
+             )'
+        );
+        foreach ($photos as $photo) {
+            $statement->execute([
+                'place_id' => $placeId,
+                'storage_path' => $photo['storagePath'],
+                'mime_type' => $photo['mimeType'],
+                'file_size' => $photo['fileSize'],
+                'uploaded_by' => $userId,
+                'submission_status' => $submissionStatus,
+            ]);
         }
     }
 
@@ -179,6 +407,81 @@ final class PlaceRepository
         );
 
         return $this->hydrateRows($statement->fetchAll());
+    }
+
+    /**
+     * @return list<array{
+     *     id: int, placeId: int, placeName: string,
+     *     location: string, uploader: string, createdAt: string
+     * }>
+     */
+    public function pendingPhotoSubmissions(): array
+    {
+        $statement = $this->database->query(
+            'SELECT place_photos.id, place_photos.place_id,
+                    places.name AS place_name, places.location,
+                    users.username AS uploader, place_photos.created_at
+             FROM place_photos
+             JOIN places ON places.id = place_photos.place_id
+             JOIN users ON users.id = place_photos.uploaded_by
+             WHERE place_photos.submission_status = \'pending\'
+               AND places.submission_status = \'approved\'
+             ORDER BY place_photos.created_at, place_photos.id'
+        );
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'placeId' => (int) $row['place_id'],
+                'placeName' => (string) $row['place_name'],
+                'location' => (string) $row['location'],
+                'uploader' => (string) $row['uploader'],
+                'createdAt' => (string) $row['created_at'],
+            ],
+            $statement->fetchAll(),
+        );
+    }
+
+    public function decidePhoto(int $photoId, int $reviewerId, bool $approve): bool
+    {
+        $decision = $approve ? 'approved' : 'rejected';
+        $this->database->beginTransaction();
+        try {
+            $statement = $this->database->prepare(
+                'UPDATE place_photos
+                 SET submission_status = :decision,
+                     reviewed_by = :reviewed_by,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                   AND submission_status = \'pending\''
+            );
+            $statement->execute([
+                'id' => $photoId,
+                'decision' => $decision,
+                'reviewed_by' => $reviewerId,
+            ]);
+            if ($statement->rowCount() !== 1) {
+                $this->database->rollBack();
+
+                return false;
+            }
+
+            $this->audit->record(
+                $reviewerId,
+                'place_photo_' . $decision,
+                'place_photo',
+                $photoId,
+            );
+            $this->database->commit();
+
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     public function approveSubmission(int $id, int $reviewerId): bool
@@ -219,6 +522,20 @@ final class PlaceRepository
 
                 return false;
             }
+
+            $photos = $this->database->prepare(
+                'UPDATE place_photos
+                 SET submission_status = :decision,
+                     reviewed_by = :reviewed_by,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE place_id = :place_id
+                   AND submission_status = \'pending\''
+            );
+            $photos->execute([
+                'place_id' => $id,
+                'decision' => $decision,
+                'reviewed_by' => $reviewerId,
+            ]);
 
             $this->audit->record(
                 $reviewerId,

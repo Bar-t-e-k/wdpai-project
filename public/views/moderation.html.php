@@ -32,6 +32,16 @@
                         </time>
                     </header>
                     <h3><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <?php if ($item['type'] === 'place_photo'): ?>
+                        <img
+                            class="moderation-photo"
+                            src="/moderation/place-photos/<?= (int)$item['id'] ?>"
+                            alt="<?= htmlspecialchars($t('moderation.photo_preview_alt', [
+                                'name' => $item['title'],
+                            ]), ENT_QUOTES, 'UTF-8') ?>"
+                            loading="lazy"
+                        >
+                    <?php endif; ?>
                     <?php if ($item['body'] !== ''): ?>
                         <p class="moderation-place-description"><?= nl2br(htmlspecialchars($item['body'], ENT_QUOTES, 'UTF-8')) ?></p>
                     <?php endif; ?>
@@ -42,7 +52,16 @@
                     <footer>
                         <span><?= htmlspecialchars($t('moderation.queue_action_' . $item['type']), ENT_QUOTES, 'UTF-8') ?></span>
                         <div>
-                            <?php if ($item['type'] === 'place'): ?>
+                            <?php if ($item['type'] === 'place_photo'): ?>
+                                <form action="/moderation/place-photos/<?= (int)$item['id'] ?>/reject" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button class="btn-secondary" type="submit"><?= htmlspecialchars($t('moderation.reject'), ENT_QUOTES, 'UTF-8') ?></button>
+                                </form>
+                                <form action="/moderation/place-photos/<?= (int)$item['id'] ?>/approve" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button class="btn-primary" type="submit"><?= htmlspecialchars($t('moderation.approve_photo'), ENT_QUOTES, 'UTF-8') ?></button>
+                                </form>
+                            <?php elseif ($item['type'] === 'place'): ?>
                                 <form action="/moderation/places/<?= (int) $item['id'] ?>/reject" method="POST">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <button class="btn-secondary" type="submit"><?= htmlspecialchars($t('moderation.reject'), ENT_QUOTES, 'UTF-8') ?></button>

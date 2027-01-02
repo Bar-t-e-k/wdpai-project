@@ -48,6 +48,15 @@ final class ModerationController extends AppController
             ],
             $this->places->pendingSubmissions(),
         );
+        $pendingPhotos = array_map(
+            fn (array $photo): array => [
+                ...$photo,
+                'dateLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($photo['createdAt']),
+                ),
+            ],
+            $this->places->pendingPhotoSubmissions(),
+        );
         $pendingPosts = array_map(
             fn (array $post): array => [
                 ...$post,
@@ -92,6 +101,27 @@ final class ModerationController extends AppController
                 ],
                 'createdAt' => $place['submittedAtDateTime'],
                 'dateLabel' => $place['submittedAt'],
+            ];
+        }
+        foreach ($pendingPhotos as $photo) {
+            $queue[] = [
+                'type' => 'place_photo',
+                'id' => $photo['id'],
+                'placeId' => $photo['placeId'],
+                'title' => $this->translate(
+                    'moderation.photo_for_place',
+                    ['name' => $photo['placeName']],
+                ),
+                'body' => '',
+                'meta' => [
+                    $photo['location'],
+                    $this->translate(
+                        'moderation.photo_uploaded_by',
+                        ['name' => $photo['uploader']],
+                    ),
+                ],
+                'createdAt' => $photo['createdAt'],
+                'dateLabel' => $photo['dateLabel'],
             ];
         }
         foreach ($pendingPosts as $post) {
@@ -191,6 +221,28 @@ final class ModerationController extends AppController
         $this->redirect('/moderation?place_decision=' . ($updated ? 'rejected' : 'already'));
     }
 
+    public function approvePhoto(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->places->decidePhoto(
+            $id,
+            $this->getAuthenticatedUserId(),
+            true,
+        );
+        $this->redirect('/moderation?photo_decision=' . ($updated ? 'approved' : 'already'));
+    }
+
+    public function rejectPhoto(int $id): void
+    {
+        $this->ensureModeratorPost();
+        $updated = $this->places->decidePhoto(
+            $id,
+            $this->getAuthenticatedUserId(),
+            false,
+        );
+        $this->redirect('/moderation?photo_decision=' . ($updated ? 'rejected' : 'already'));
+    }
+
     public function approvePost(int $id): void
     {
         $this->ensureModeratorPost();
@@ -288,6 +340,16 @@ final class ModerationController extends AppController
 
     private function decisionNoticeKey(): ?string
     {
+        $photoDecision = $_GET['photo_decision'] ?? null;
+        if (is_string($photoDecision)) {
+            return match ($photoDecision) {
+                'approved' => 'moderation.photo_approved_notice',
+                'rejected' => 'moderation.photo_rejected_notice',
+                'already' => 'moderation.photo_already_decided',
+                default => null,
+            };
+        }
+
         $placeDecision = $_GET['place_decision'] ?? null;
         if (is_string($placeDecision)) {
             return match ($placeDecision) {

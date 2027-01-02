@@ -37,6 +37,7 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    command: ["sh", "-c", "php /app/docker/db/apply-place-photo-schema.php && php-fpm"]
     volumes:
       - .:/app
       - php-vendor:/app/vendor

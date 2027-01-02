@@ -38,7 +38,7 @@ RUN { \
       echo 'memory_limit = 128M'; \
       echo 'upload_max_filesize = 8M'; \
       echo 'post_max_size = 10M'; \
-      echo 'max_file_uploads = 5'; \
+      echo 'max_file_uploads = 10'; \
       echo 'display_errors = Off'; \
       echo 'display_startup_errors = Off'; \
       echo 'log_errors = On'; \

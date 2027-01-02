@@ -19,6 +19,7 @@ use App\Repository\UserRepository;
 use App\Routing;
 use App\Service\LoginRateLimiter;
 use App\Service\MailService;
+use App\Service\PlacePhotoStorage;
 use App\Service\Translator;
 
 $autoload = require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -81,6 +82,7 @@ $placeControllerFactory = static function () use ($database, $translator): Place
 
     return new PlaceController(
         new PlaceRepository($connection, new ModerationAuditRepository($connection)),
+        new PlacePhotoStorage(),
         $translator,
     );
 };
@@ -119,6 +121,9 @@ $routing->get('/', $homeControllerFactory, 'index');
 $routing->get('/about', $defaultControllerFactory, 'about');
 $routing->get('/privacy', $defaultControllerFactory, 'privacy');
 $routing->get('/places', $placeControllerFactory, 'list');
+$routing->get('/places/{id}/photos/{photoId}', $placeControllerFactory, 'photo');
+$routing->post('/places/{id}/photos', $placeControllerFactory, 'uploadPhotos');
+$routing->get('/moderation/place-photos/{photoId}', $placeControllerFactory, 'photoForModeration');
 $routing->get('/community', $communityControllerFactory, 'index');
 $routing->get('/community/new', $communityControllerFactory, 'newPost');
 $routing->post('/community/posts', $communityControllerFactory, 'createPost');
@@ -147,6 +152,8 @@ $routing->post('/places/add', $placeControllerFactory, 'add');
 $routing->get('/places/{id}', $placeControllerFactory, 'show');
 $routing->post('/moderation/places/{id}/approve', $moderationControllerFactory, 'approvePlace');
 $routing->post('/moderation/places/{id}/reject', $moderationControllerFactory, 'rejectPlace');
+$routing->post('/moderation/place-photos/{id}/approve', $moderationControllerFactory, 'approvePhoto');
+$routing->post('/moderation/place-photos/{id}/reject', $moderationControllerFactory, 'rejectPhoto');
 $routing->post('/moderation/posts/{id}/approve', $moderationControllerFactory, 'approvePost');
 $routing->post('/moderation/posts/{id}/reject', $moderationControllerFactory, 'rejectPost');
 $routing->post(

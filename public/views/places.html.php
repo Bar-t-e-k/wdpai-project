@@ -72,6 +72,17 @@
             <div class="places-list">
                 <?php foreach ($placesList as $place): ?>
                     <article class="place-result">
+                        <?php if ($place['photoId'] !== null): ?>
+                            <img
+                                class="place-result__photo"
+                                src="/places/<?= (int)$place['id'] ?>/photos/<?= (int)$place['photoId'] ?>"
+                                alt="<?= htmlspecialchars($t('place.photo_alt', [
+                                    'name' => $place['name'],
+                                    'number' => '1',
+                                ]), ENT_QUOTES, 'UTF-8') ?>"
+                                loading="lazy"
+                            >
+                        <?php endif; ?>
                         <div class="place-result__main">
                             <div class="place-result__head">
                                 <span class="tag <?= (int)$place['noiseDb'] <= 30 ? 'tag-cyan' : '' ?>">

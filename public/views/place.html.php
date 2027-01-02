@@ -25,6 +25,71 @@
 
     <div class="place-detail-layout">
         <section class="place-detail-main" aria-label="<?= htmlspecialchars($t('place.details_aria'), ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($placePhotos !== [] || $canUploadPhotos): ?>
+                <section class="place-detail-card place-photo-section" id="place-photos" aria-labelledby="place-photos-heading">
+                    <div class="place-detail-card__heading">
+                        <div>
+                            <span class="place-detail-eyebrow"><?= htmlspecialchars($t('place.photos_eyebrow'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <h2 id="place-photos-heading"><?= htmlspecialchars($t('place.photos_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
+                        </div>
+                    </div>
+                    <?php if ($photoNotice !== null): ?>
+                        <p class="form-notice" role="status"><?= htmlspecialchars($photoNotice, ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <?php if ($photoError !== null): ?>
+                        <p class="form-error" role="alert"><?= htmlspecialchars($photoError, ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <?php if ($placePhotos !== []): ?>
+                        <div class="place-photo-gallery">
+                            <?php foreach ($placePhotos as $index => $photo): ?>
+                                <img
+                                    src="/places/<?= (int)$placeId ?>/photos/<?= (int)$photo['id'] ?>"
+                                    alt="<?= htmlspecialchars($t('place.photo_alt', [
+                                        'name' => $placeName,
+                                        'number' => (string)($index + 1),
+                                    ]), ENT_QUOTES, 'UTF-8') ?>"
+                                    loading="lazy"
+                                >
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($canUploadPhotos): ?>
+                        <?php if ($placePhotoCount < $maxPhotoCount): ?>
+                            <form class="place-photo-upload" action="/places/<?= (int)$placeId ?>/photos" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <label for="add-place-photos"><?= htmlspecialchars($t('place.photos_upload_label'), ENT_QUOTES, 'UTF-8') ?></label>
+                                <input
+                                    class="form-control-full"
+                                    type="file"
+                                    id="add-place-photos"
+                                    name="photos[]"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                    required
+                                    aria-describedby="add-place-photos-help add-place-photos-remaining"
+                                >
+                                <small id="add-place-photos-help"><?= htmlspecialchars($t('place.photos_upload_help'), ENT_QUOTES, 'UTF-8') ?></small>
+                                <small id="add-place-photos-remaining"><?= htmlspecialchars($t('place.photos_remaining_help', [
+                                    'count' => (string)max(0, $maxPhotoCount - $placePhotoCount),
+                                ]), ENT_QUOTES, 'UTF-8') ?></small>
+                                <small><?= htmlspecialchars($t(
+                                    $canManagePhotos
+                                        ? 'place.photos_owner_notice'
+                                        : 'place.photos_review_notice',
+                                ), ENT_QUOTES, 'UTF-8') ?></small>
+                                <button class="btn-primary" type="submit"><?= htmlspecialchars($t('place.photos_upload_submit'), ENT_QUOTES, 'UTF-8') ?></button>
+                            </form>
+                        <?php else: ?>
+                            <p class="place-detail-note"><?= htmlspecialchars($t('place.photos_limit_reached'), ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <p class="place-detail-note">
+                            <a href="/login"><?= htmlspecialchars($t('place.photos_login_to_upload'), ENT_QUOTES, 'UTF-8') ?></a>
+                        </p>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+
             <section class="place-detail-card" aria-labelledby="sensory-heading">
                 <div class="place-detail-card__heading">
                     <div>

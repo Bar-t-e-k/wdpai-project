@@ -44,6 +44,18 @@
 
             <?php foreach ($featuredPlaces as $index => $place): ?>
                 <article class="place-card<?= $index === 0 ? ' place-card--featured' : '' ?>">
+                    <?php $featuredPhoto = $photosByPlace[$place->getId() ?? 0][0] ?? null; ?>
+                    <?php if ($featuredPhoto !== null): ?>
+                        <img
+                            class="place-card__photo"
+                            src="/places/<?= (int)$place->getId() ?>/photos/<?= (int)$featuredPhoto['id'] ?>"
+                            alt="<?= htmlspecialchars($t('place.photo_alt', [
+                                'name' => $place->getName(),
+                                'number' => '1',
+                            ]), ENT_QUOTES, 'UTF-8') ?>"
+                            loading="lazy"
+                        >
+                    <?php endif; ?>
                     <div class="place-card__head">
                         <span class="tag<?= $index === 0 ? '' : ' tag-cyan' ?>">
                             <?= htmlspecialchars(

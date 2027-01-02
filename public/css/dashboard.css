@@ -143,6 +143,17 @@
   border-color: var(--color-brand-border);
 }
 
+.place-card__photo {
+  display: block;
+  width: calc(100% + 2 * var(--space-2));
+  max-height: 13rem;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) var(--space-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-background);
+  object-fit: cover;
+}
+
 .place-card__head {
   justify-content: space-between;
   gap: var(--space-1);

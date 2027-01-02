@@ -192,6 +192,17 @@
   white-space: pre-wrap;
 }
 
+.moderation-photo {
+  display: block;
+  width: min(100%, 28rem);
+  max-height: 20rem;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  object-fit: contain;
+}
+
 .moderation-queue-meta {
   margin-top: 0.45rem !important;
 }
