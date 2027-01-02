@@ -140,6 +140,9 @@ On an empty PostgreSQL volume, the database container runs the SQL files in
 - `09-moderation-audit.sql` enables hidden forum-post status and creates the
   moderator action history. It requires the users, forum, and knowledge-base
   tables from migrations 02, 07, and 08.
+- `10-place-photos.sql` creates the place-photo metadata and moderation table.
+  Existing database volumes need this schema applied separately; initialization
+  scripts run automatically only on an empty volume.
 
 The initialization scripts are not rerun automatically when a database volume
 already exists. To apply the email migration to an existing database, start the
@@ -276,9 +279,11 @@ remains disabled.
 | `/` | Public | Home page |
 | `/about` | Public | About the project |
 | `/privacy` | Public | Mock privacy and cookie notice |
-| `/places` | Public | Browse and filter places |
+| `/places` | Public | Search, filter, sort, and compare places |
+| `/places/mine` | Signed-in users | View own place submissions and their review status |
 | `/places/{id}` | Public | View place details |
 | `/places/add` | Signed-in users | Submit a place |
+| `/places/{id}/photos` (POST) | Signed-in users | Upload up to five JPG/PNG/WebP photos (1.5 MB each); place owners publish immediately, community uploads require review |
 | `/community` | Public | Community page |
 | `/community/new` | Signed-in users | Open the new-post form |
 | `/community/posts` (POST) | Signed-in users | Submit a forum post for review |
@@ -291,6 +296,7 @@ remains disabled.
 | `/knowledge/new` | Approved authors | Open the article form |
 | `/knowledge/articles` (POST) | Approved authors | Publish an article |
 | `/moderation` | Moderators and admins | Moderation page |
+| `/moderation/place-photos/{id}/approve` or `/reject` (POST) | Moderators and admins | Review community-submitted place photos |
 | `/moderation/posts/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on a pending post |
 | `/moderation/comment-reports/{id}/hide` or `/safe` (POST) | Moderators and admins | Hide a reported comment or dismiss its report |
 | `/moderation/knowledge-author-requests/{id}/approve` or `/reject` (POST) | Moderators and admins | Decide on an author application |

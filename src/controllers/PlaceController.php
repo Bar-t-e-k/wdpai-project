@@ -27,7 +27,17 @@ final class PlaceController extends AppController
         $category = (string)($_GET['category'] ?? '');
         $maxNoise = (int)($_GET['max_noise'] ?? 60);
         $maxNoise = max(20, min(60, $maxNoise));
-        $filteredPlaces = $this->places->filter($search, $category, $maxNoise);
+        $requestedSort = $_GET['sort'] ?? 'noise_asc';
+        $sort = is_string($requestedSort)
+            && in_array($requestedSort, ['noise_asc', 'noise_desc', 'name'], true)
+                ? $requestedSort
+                : 'noise_asc';
+        $filteredPlaces = $this->places->filter(
+            $search,
+            $category,
+            $maxNoise,
+            $sort,
+        );
         $placeIds = array_map(
             static fn (Place $place): int => $place->getId() ?? 0,
             $filteredPlaces,
@@ -76,7 +86,46 @@ final class PlaceController extends AppController
             'search' => $search,
             'category' => $category,
             'maxNoise' => $maxNoise,
+            'sort' => $sort,
             'activePage' => 'places',
+        ]);
+    }
+
+    public function mine(): void
+    {
+        $this->requireAuthentication();
+
+        $ownedPlaces = $this->places->ownedByUser(
+            $this->getAuthenticatedUserId(),
+        );
+        $placeIds = array_map(
+            static fn (Place $place): int => $place->getId() ?? 0,
+            $ownedPlaces,
+        );
+        $photosByPlace = $this->places->photosForPlaces($placeIds);
+        $places = array_map(
+            fn (Place $place): array => [
+                'id' => $place->getId(),
+                'name' => $place->getName(),
+                'category' => $this->translate(
+                    'category.' . $place->getCategoryKey(),
+                ),
+                'location' => $place->getLocation(),
+                'noiseDb' => $place->getNoiseDb(),
+                'status' => $place->getSubmissionStatus(),
+                'updatedAt' => $place->getLastUpdated(),
+                'updatedLabel' => $this->translator->formatRelativeTime(
+                    new DateTimeImmutable($place->getLastUpdated()),
+                ),
+                'photoId' => $photosByPlace[$place->getId() ?? 0][0]['id'] ?? null,
+            ],
+            $ownedPlaces,
+        );
+
+        $this->render('my-places', [
+            'pageTitle' => $this->translate('places.mine_page_title'),
+            'activePage' => 'my-places',
+            'ownedPlaces' => $places,
         ]);
     }
 

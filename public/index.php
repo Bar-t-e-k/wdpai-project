@@ -124,6 +124,7 @@ $routing->get('/places', $placeControllerFactory, 'list');
 $routing->get('/places/{id}/photos/{photoId}', $placeControllerFactory, 'photo');
 $routing->post('/places/{id}/photos', $placeControllerFactory, 'uploadPhotos');
 $routing->get('/moderation/place-photos/{photoId}', $placeControllerFactory, 'photoForModeration');
+$routing->get('/places/mine', $placeControllerFactory, 'mine');
 $routing->get('/community', $communityControllerFactory, 'index');
 $routing->get('/community/new', $communityControllerFactory, 'newPost');
 $routing->post('/community/posts', $communityControllerFactory, 'createPost');

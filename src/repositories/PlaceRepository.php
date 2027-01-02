@@ -56,6 +56,20 @@ final class PlaceRepository
         return $this->hydrateRows([$row])[0];
     }
 
+    /** @return list<Place> */
+    public function ownedByUser(int $userId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::PLACE_COLUMNS . '
+             FROM places
+             WHERE submitted_by = :user_id
+             ORDER BY updated_at DESC, id DESC'
+        );
+        $statement->execute(['user_id' => $userId]);
+
+        return $this->hydrateRows($statement->fetchAll());
+    }
+
     /**
      * @param list<int> $ids
      * @return list<Place>
@@ -274,13 +288,23 @@ final class PlaceRepository
     }
 
     /** @return list<Place> */
-    public function filter(string $search, string $category, int $maxNoise): array
+    public function filter(
+        string $search,
+        string $category,
+        int $maxNoise,
+        string $sort = 'noise_asc',
+    ): array
     {
         $conditions = [
             'submission_status = \'approved\'',
             'noise_db <= :max_noise',
         ];
         $parameters = ['max_noise' => $maxNoise];
+        $orderBy = match ($sort) {
+            'noise_desc' => 'noise_db DESC, id',
+            'name' => 'LOWER(name), id',
+            default => 'noise_db ASC, id',
+        };
 
         if ($category !== '') {
             $conditions[] = 'category_key = :category';
@@ -297,7 +321,7 @@ final class PlaceRepository
             'SELECT ' . self::PLACE_COLUMNS . '
              FROM places
              WHERE ' . implode(' AND ', $conditions) . '
-             ORDER BY id'
+             ORDER BY ' . $orderBy
         );
         $statement->execute($parameters);
 

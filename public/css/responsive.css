@@ -162,6 +162,11 @@
   .moderation-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .my-place-card--has-photo {
+    grid-template-columns: minmax(10rem, 0.6fr) minmax(0, 1fr);
+    align-items: center;
+  }
 }
 
 @media (min-width: 60rem) {
@@ -172,11 +177,11 @@
   }
 
   .places-search {
-    grid-template-columns: 1.5fr 0.7fr 0.9fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .places-search__submit {
-    grid-column: 3;
+    grid-column: 2;
   }
 
   .places-layout {
@@ -265,7 +270,7 @@
 
 @media (min-width: 75rem) {
   .places-search {
-    grid-template-columns: minmax(18rem, 1.5fr) minmax(12rem, 0.7fr) minmax(14rem, 0.9fr) auto;
+    grid-template-columns: minmax(16rem, 1.3fr) minmax(10rem, 0.7fr) minmax(12rem, 0.8fr) minmax(10rem, 0.7fr) auto;
   }
 
   .places-compare {

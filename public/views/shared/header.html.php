@@ -32,6 +32,9 @@
             <ul class="main-nav__list" id="main-nav-list">
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'home' ? 'active' : '' ?>" href="/"><?= htmlspecialchars($t('nav.explore'), ENT_QUOTES, 'UTF-8') ?></a></li>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'places' ? 'active' : '' ?>" href="/places"><?= htmlspecialchars($t('nav.places'), ENT_QUOTES, 'UTF-8') ?></a></li>
+                <?php if (($_SESSION['authenticated'] ?? false) === true): ?>
+                    <li><a class="main-nav__link <?= ($activePage ?? '') === 'my-places' ? 'active' : '' ?>" href="/places/mine"><?= htmlspecialchars($t('nav.my_places'), ENT_QUOTES, 'UTF-8') ?></a></li>
+                <?php endif; ?>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'community' ? 'active' : '' ?>" href="/community"><?= htmlspecialchars($t('nav.community'), ENT_QUOTES, 'UTF-8') ?></a></li>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'about' ? 'active' : '' ?>" href="/about"><?= htmlspecialchars($t('nav.about'), ENT_QUOTES, 'UTF-8') ?></a></li>
                 <li><a class="main-nav__link <?= ($activePage ?? '') === 'add-place' ? 'active' : '' ?>" href="/places/add"><?= htmlspecialchars($t('nav.measure'), ENT_QUOTES, 'UTF-8') ?></a></li>
